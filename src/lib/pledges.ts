@@ -148,10 +148,10 @@ export async function chargePledge(pledge: Pledge, recordInline: boolean): Promi
         payment_method: pledge.stripe_payment_method_id!,
         off_session: true,
         confirm: true,
-        description: `FeaturePledge: ${pledge.feature_id} shipped`,
+        description: `SaasStarter: ${pledge.feature_id} shipped`,
         metadata: { pledgeId: pledge.id, featureId: pledge.feature_id, feature_id: pledge.feature_id, demoUserId: pledge.demo_user_id },
       },
-      { idempotencyKey: `featurepledge-charge-${pledge.id}` },
+      { idempotencyKey: `saasstarter-charge-${pledge.id}` },
     );
     await supabaseAdmin.from("pledges").update({ stripe_payment_intent_id: pi.id }).eq("id", pledge.id);
     await logActivity("info", `Off-session PaymentIntent ${short(pi.id)} created (${formatUsd(pi.amount)}) — status: ${pi.status}`, pledge.feature_id);

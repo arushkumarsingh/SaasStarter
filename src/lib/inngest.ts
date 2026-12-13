@@ -1,6 +1,6 @@
 import { Inngest } from "inngest";
 
-export const inngest = new Inngest({ id: "featurepledge" });
+export const inngest = new Inngest({ id: "saasstarter" });
 
 // Inngest is "configured" when we can reach Inngest Cloud (event + signing key, set by the
 // Vercel integration) or, in local development only, the Inngest dev server (INNGEST_DEV=1).

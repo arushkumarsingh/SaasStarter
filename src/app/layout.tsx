@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "FeaturePledge — pre-orders for software features",
+  title: "SaasStarter — pre-orders for software features",
   description: "Skin-in-the-game product roadmap: pledge $5 with Stripe Setup Mode, charged off-session only when the feature ships.",
 };
 

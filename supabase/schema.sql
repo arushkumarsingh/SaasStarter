@@ -1,4 +1,4 @@
--- FeaturePledge schema. Idempotent: safe to re-run (drops and recreates demo tables).
+-- SaasStarter schema. Idempotent: safe to re-run (drops and recreates demo tables).
 drop table if exists activity_log cascade;
 drop table if exists pledges cascade;
 drop table if exists features cascade;

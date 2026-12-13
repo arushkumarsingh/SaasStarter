@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Bell, Bookmark, BriefcaseBusiness, CheckCircle2, Globe2, Home, Hourglass, Languages, Lock, MessageCircle,
-  MessageSquareText, Repeat2, Search, Send, Sparkles, ThumbsUp, TriangleAlert, Users,
+  Bell, BriefcaseBusiness, CheckCircle2, ChevronDown, Ellipsis, Globe2, Grid3x3, Home, Hourglass, ImageIcon, Languages,
+  Lock, Megaphone, MessageCircle, MessageSquareText, Newspaper, Repeat2, Search, Send, ShieldCheck, Sparkles, SquarePen,
+  ThumbsUp, TriangleAlert, Users, Video, X,
 } from "lucide-react";
 import { useLiveData } from "@/hooks/useLiveData";
 import { PledgeModal } from "@/components/PledgeModal";
@@ -19,24 +20,29 @@ type Post = {
   initials: string;
   color: string;
   time: string;
+  degree?: string;
+  likedBy?: string;
   body: string;
   isAiSlop: boolean;
   reactions: number;
   comments: number;
   reposts: number;
   attachment?: { title: string; subtitle: string };
+  promoted?: boolean;
 };
 
 const POSTS: Post[] = [
   {
     id: "p1",
-    author: "Priya Natarajan",
-    headline: "Staff Engineer · Open-source maintainer",
-    initials: "PN",
+    author: "Nikhil Rao",
+    headline: "Staff Engineer · Open-source maintainer · Bengaluru",
+    initials: "NR",
     color: "bg-emerald-600",
     time: "2h",
+    degree: "1st",
+    likedBy: "Ananya Iyer likes this",
     body:
-      "We just open-sourced Tidewater 1.0, our Postgres change-data-capture library. It streams logical replication into Kafka or webhooks with exactly-once delivery. It's been running at 40k events/sec in production for 8 months. Apache-2.0, docs and benchmarks in the repo. PRs welcome, especially for the MySQL adapter.",
+      "We just open-sourced Tidewater 1.0, our Postgres change-data-capture library. It streams logical replication into Kafka or webhooks with exactly-once delivery, and has run at 40k events/sec in production for 8 months.\n\nApache-2.0, docs and benchmarks in the repo. PRs welcome, especially for the MySQL adapter.\n\n#OpenSource #Postgres #DataEngineering",
     isAiSlop: false,
     reactions: 1284,
     comments: 96,
@@ -50,6 +56,7 @@ const POSTS: Post[] = [
     initials: "CB",
     color: "bg-orange-500",
     time: "5h",
+    degree: "2nd",
     body:
       "I fired my dog yesterday. 🐕\n\nHere are 7 lessons it taught me about B2B SaaS growth:\n\n1. Loyalty is a lagging indicator.\n2. Fetch is just outbound with extra steps.\n3. Every bark is a feature request.\n\n(4–7 in the comments)\n\nAgree? 👇 #hustle #grindset #leadership",
     isAiSlop: true,
@@ -59,11 +66,12 @@ const POSTS: Post[] = [
   },
   {
     id: "p3",
-    author: "Marcus Osei",
+    author: "Meera Krishnan",
     headline: "Engineering Manager · Fintech · London",
-    initials: "MO",
+    initials: "MK",
     color: "bg-indigo-600",
     time: "8h",
+    degree: "2nd",
     body:
       "We're hiring 2 Senior Backend Engineers (Go/Postgres) in London, hybrid 2 days a week.\n\n💷 £95k–£115k + equity, salary bands are public\n🧪 Process: one 60-min pairing session + one system design chat. No take-homes.\n📅 We reply to every applicant within 5 working days.\n\nDM me or apply via the link.",
     isAiSlop: false,
@@ -78,6 +86,7 @@ const POSTS: Post[] = [
     initials: "TV",
     color: "bg-rose-500",
     time: "11h",
+    degree: "3rd+",
     body:
       "Unpopular opinion: If you aren't waking up at 3:45 AM to cold-email VCs, you don't want it badly enough. 💯\n\nSleep is a subscription you can cancel.\n\nRepost if you're a founder 🚀♻️",
     isAiSlop: true,
@@ -85,6 +94,15 @@ const POSTS: Post[] = [
     comments: 2210,
     reposts: 1904,
   },
+];
+
+const MESSAGES = [
+  { name: "Founders Circle", preview: "You sent a post", date: "Dec 12", initials: "FC", color: "bg-sky-600" },
+  { name: "Rhea Kapoor", preview: "Rhea: got it. if you're working on it full-time and looking to…", date: "Dec 11", initials: "RK", color: "bg-fuchsia-600", online: true },
+  { name: "Dev Malhotra", preview: "Dev: Hi Arush, glad to get connected", date: "Dec 10", initials: "DM", color: "bg-teal-600", unread: true },
+  { name: "Isha Verma", preview: "Isha: Figured you are deep in product sprints for Xpectra", date: "Dec 8", initials: "IV", color: "bg-amber-600" },
+  { name: "Kabir Anand", preview: "You sent a post", date: "Dec 7", initials: "KA", color: "bg-violet-600", online: true },
+  { name: "Sana Qureshi", preview: "You: Thanks for the heads up", date: "Dec 5", initials: "SQ", color: "bg-rose-600" },
 ];
 
 function latestPledge(pledges: Pledge[], featureId: string): Pledge | undefined {
@@ -144,52 +162,76 @@ export default function FeedPage() {
   const hiddenCount = useMemo(() => (effectiveFilterOn ? POSTS.filter((p) => p.isAiSlop).length : 0), [effectiveFilterOn]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#f4f2ee]">
       {/* Top nav */}
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0a66c2] text-lg font-black text-white">pf</div>
-          <div className="hidden items-center gap-2 rounded-md bg-[#edf3f8] px-3 py-1.5 text-sm text-gray-500 sm:flex sm:w-64">
+        <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 px-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0a66c2] text-xl font-black text-white">S</div>
+          <div className="ml-1 hidden h-9 w-[260px] items-center gap-2 rounded-md bg-[#edf3f8] px-3 text-sm text-gray-500 sm:flex">
             <Search size={16} /> Search
           </div>
-          <nav className="ml-auto flex items-center gap-1 text-gray-500">
+          <nav className="ml-auto flex items-center">
             {[
               { icon: Home, label: "Home", active: true },
-              { icon: Users, label: "Network" },
+              { icon: Users, label: "Network", badge: 1 },
               { icon: BriefcaseBusiness, label: "Jobs" },
               { icon: MessageSquareText, label: "Messaging" },
-              { icon: Bell, label: "Notifications" },
-            ].map(({ icon: Icon, label, active }) => (
-              <div key={label} className={`hidden flex-col items-center px-3 text-[11px] md:flex ${active ? "border-b-2 border-gray-900 text-gray-900" : ""}`}>
-                <Icon size={20} />
-                <span className="py-0.5">{label}</span>
+              { icon: Bell, label: "Notifications", badge: 4 },
+            ].map(({ icon: Icon, label, active, badge }) => (
+              <div key={label} className={`relative hidden h-[52px] min-w-[80px] flex-col items-center justify-center text-[12px] md:flex ${active ? "border-b-2 border-gray-900 text-gray-900" : "text-gray-500"}`}>
+                <div className="relative">
+                  <Icon size={22} />
+                  {badge && <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{badge}</span>}
+                </div>
+                <span>{label}</span>
               </div>
             ))}
-            <div className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-xs font-semibold text-white">AR</div>
+            <div className="ml-2 flex flex-col items-center border-l border-gray-200 pl-4 text-[12px] text-gray-500">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-indigo-700 text-[10px] font-semibold text-white">AK</div>
+              <span>Me ▾</span>
+            </div>
+            <div className="ml-4 hidden flex-col items-center text-[12px] text-gray-500 lg:flex"><Grid3x3 size={20} /><span>For Business ▾</span></div>
+            <div className="ml-4 hidden max-w-[130px] text-[12px] leading-tight text-amber-700 underline xl:block">Premium for your Page. Try for ₹0</div>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-5 md:grid-cols-[220px_1fr] lg:grid-cols-[220px_1fr_280px]">
+      <main className="mx-auto grid max-w-[1128px] grid-cols-1 gap-6 px-3 py-5 md:grid-cols-[225px_minmax(0,1fr)] lg:grid-cols-[225px_minmax(0,555px)_300px]">
         {/* Left: profile */}
-        <aside className="hidden md:block">
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <div className="h-14 bg-gradient-to-r from-sky-700 to-indigo-600" />
-            <div className="-mt-8 px-4 pb-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-sky-700 text-xl font-semibold text-white">AR</div>
-              <div className="mt-2 font-semibold">Alex Rivera</div>
-              <div className="text-xs text-gray-500">Senior PM · B2B SaaS · San Francisco</div>
+        <aside className="hidden space-y-2 md:block">
+          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+            <div className="h-14 bg-gradient-to-r from-slate-700 via-sky-800 to-indigo-700" />
+            <div className="-mt-8 px-3 pb-3">
+              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-sky-600 to-indigo-700 text-2xl font-semibold text-white">AK</div>
+              <div className="mt-2 flex items-center gap-1 text-[16px] font-semibold leading-tight">Arush Kumar Singh <ShieldCheck size={14} className="text-gray-600" /></div>
+              <div className="mt-0.5 text-[12px] leading-snug text-gray-900">Building Xpectra || IIT Kanpur&apos;23</div>
+              <div className="mt-1 text-[12px] text-gray-500">Bengaluru, Karnataka</div>
+              <div className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-gray-900"><span className="flex h-6 w-6 items-center justify-center rounded bg-black text-[10px] text-white">✕</span> Xpectra</div>
             </div>
-            <div className="border-t border-gray-100 px-4 py-3 text-xs text-gray-500">
-              <div className="flex justify-between"><span>Profile viewers</span><span className="font-semibold text-[#0a66c2]">142</span></div>
-              <div className="mt-1 flex justify-between"><span>Post impressions</span><span className="font-semibold text-[#0a66c2]">2,931</span></div>
+          </div>
+          <div className="rounded-lg border border-gray-200 bg-white px-3 py-3">
+            <div className="flex items-center justify-between text-[14px] font-semibold">Analytics <span className="text-gray-400">›</span></div>
+            <div className="mt-3 space-y-3 text-[12px] text-gray-600">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-2"><span>Profile viewers</span><span className="text-xl font-semibold text-[#0a66c2]">609</span></div>
+              <div className="flex items-center justify-between"><span>Post impressions</span><span className="text-xl font-semibold text-[#0a66c2]">64</span></div>
             </div>
-            <div className="flex items-center gap-2 border-t border-gray-100 px-4 py-3 text-xs font-medium text-gray-700"><Bookmark size={14} /> Saved items</div>
+          </div>
+          <div className="rounded-lg border border-gray-200 bg-white px-3 py-3">
+            <div className="flex items-center justify-between text-[14px] font-semibold">Manage <span className="text-gray-400">−</span></div>
+            <div className="mt-3 space-y-3 text-[13px] font-semibold text-gray-800">
+              <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded bg-black text-xs text-white">✕</span> Xpectra</div>
+              <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded bg-gray-100 text-xs text-gray-500">M</span> Mirror-mind22</div>
+            </div>
+          </div>
+          <div className="rounded-lg border border-gray-200 bg-white px-3 py-3 text-[12px]">
+            <div className="flex items-center gap-2 text-[13px] font-semibold"><Megaphone size={16} /> Advertise on SaasStarter</div>
+            <div className="mt-3 border-t border-gray-100 pt-2 text-gray-500">Grow your business faster</div>
+            <div className="mt-1.5 flex items-center gap-2 font-semibold text-gray-800"><span className="h-3.5 w-3.5 rounded-sm bg-amber-500" /> Try Premium Page</div>
           </div>
         </aside>
 
         {/* Center: feature bar + feed */}
-        <section className="min-w-0 space-y-3">
+        <section className="min-w-0 space-y-2">
           <FeatureBar
             feature={main}
             pledge={mainPledge}
@@ -200,16 +242,20 @@ export default function FeedPage() {
           />
 
           {hiddenCount > 0 && (
-            <div className="slide-in flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-sm font-medium text-emerald-800">
+            <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 py-2 text-sm font-medium text-emerald-800">
               <Sparkles size={16} /> {hiddenCount} AI-slop posts hidden. Your feed is human again.
             </div>
           )}
 
-          {/* Composer */}
-          <div className="rounded-xl border border-gray-200 bg-white p-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-700 text-sm font-semibold text-white">AR</div>
-              <div className="flex-1 rounded-full border border-gray-300 px-4 py-2.5 text-sm text-gray-500">Start a post</div>
+          <div className="rounded-lg border border-gray-200 bg-white p-3">
+            <div className="flex items-center gap-2">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-indigo-700 text-sm font-semibold text-white">AK</div>
+              <div className="flex-1 rounded-full border border-gray-400 px-4 py-3 text-sm font-medium text-gray-500">Start a post</div>
+            </div>
+            <div className="mt-2 flex justify-around text-sm font-semibold text-gray-600">
+              <span className="flex items-center gap-2 py-1.5"><Video size={20} className="text-green-600" /> Video</span>
+              <span className="flex items-center gap-2 py-1.5"><ImageIcon size={20} className="text-sky-600" /> Photo</span>
+              <span className="flex items-center gap-2 py-1.5"><Newspaper size={20} className="text-orange-600" /> Write article</span>
             </div>
           </div>
 
@@ -233,28 +279,43 @@ export default function FeedPage() {
           })}
         </section>
 
-        {/* Right: news */}
-        <aside className="hidden space-y-3 lg:block">
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <div className="mb-2 text-sm font-semibold">Trending now</div>
-            <ul className="space-y-2.5 text-sm">
-              {["Postgres 19 ships async I/O", "EU AI Act: what changes in 2027", "Remote hiring rebounds in London", "Why upvotes lie to PMs"].map((t, i) => (
-                <li key={t}>
-                  <div className="font-medium text-gray-800">{t}</div>
-                  <div className="text-xs text-gray-500">{["4h ago", "6h ago", "1d ago", "just now"][i]} · {[12_400, 8_310, 5_022, 914][i].toLocaleString()} readers</div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-xl border border-dashed border-[#0a66c2]/40 bg-white p-4 text-xs text-gray-600">
-            <div className="mb-1 flex items-center gap-1.5 font-semibold text-[#0a66c2]"><Lock size={12} /> Powered by FeaturePledge</div>
-            Locked features are pre-orders. You pledge with a saved card ($0 today) and pay only if the team ships within 30 days.
-          </div>
-          <div className="px-2 text-[11px] text-gray-400">
-            Realtime: <span className={realtime === "live" ? "text-emerald-600" : "text-amber-600"}>{realtime}</span>
+        {/* Right: footer links */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-16 space-y-3 text-center text-[12px] text-gray-500">
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 pt-6"><span>About</span><span>Accessibility</span><span>Help Center</span><span>Privacy &amp; Terms ▾</span><span>Ad Choices</span><span>Advertising</span><span>Business Services ▾</span><span>Get the SaasStarter app</span><span>More</span></div>
+            <div className="flex items-center justify-center gap-1.5 pt-2 font-semibold text-[#0a66c2]"><span className="flex h-4 w-4 items-center justify-center rounded-sm bg-[#0a66c2] text-[10px] font-black text-white">S</span> SaasStarter Corporation © 2026</div>
+            <div className="pt-2 text-[11px] text-gray-400">Realtime: <span className={realtime === "live" ? "text-emerald-600" : "text-amber-600"}>{realtime}</span></div>
           </div>
         </aside>
       </main>
+
+      {/* Messaging dock */}
+      <div className="fixed bottom-0 right-6 z-30 hidden w-[330px] overflow-hidden rounded-t-lg border border-gray-300 bg-white shadow-xl xl:block">
+        <div className="flex items-center gap-2 border-b border-gray-200 px-3 py-2.5">
+          <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-indigo-700 text-[10px] font-semibold text-white">AK<span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-600" /></div>
+          <div className="text-sm font-semibold">Messaging</div>
+          <div className="ml-auto flex gap-3 text-gray-600"><Ellipsis size={18} /><SquarePen size={17} /><ChevronDown size={18} /></div>
+        </div>
+        <div className="border-b border-gray-200 px-3 py-2">
+          <div className="flex items-center gap-2 rounded bg-[#edf3f8] px-3 py-2 text-sm text-gray-500"><Search size={15} /> Search messages</div>
+          <div className="mt-2 grid grid-cols-2 text-center text-sm font-semibold"><span className="border-b-2 border-green-700 pb-1.5 text-green-700">Focused</span><span className="pb-1.5 text-gray-500">Other</span></div>
+        </div>
+        <ul className="max-h-[300px] overflow-hidden">
+          {MESSAGES.map((m) => (
+            <li key={m.name} className="flex gap-2.5 border-b border-gray-100 px-3 py-2.5">
+              <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${m.color}`}>
+                {m.initials}
+                {m.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-green-600" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between text-[13px]"><span className={m.unread ? "font-bold" : "font-semibold"}>{m.name}</span><span className="text-[11px] text-gray-500">{m.date}</span></div>
+                <div className="truncate text-[12px] text-gray-500">{m.preview}</div>
+              </div>
+              {m.unread && <span className="mt-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0a66c2] text-[10px] font-semibold text-white">1</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {modalFeature && <PledgeModal feature={modalFeature} onClose={() => setModalFeature(null)} />}
 
@@ -367,26 +428,35 @@ function PostCard({
       : "I don't have revenue, so I'm posting about sleep deprivation instead.";
 
   return (
-    <article className="rounded-xl border border-gray-200 bg-white">
-      <div className="flex gap-3 px-4 pt-3">
-        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${post.color}`}>{post.initials}</div>
-        <div className="min-w-0">
-          <div className="text-sm font-semibold text-gray-900">{post.author}</div>
-          <div className="truncate text-xs text-gray-500">{post.headline}</div>
-          <div className="flex items-center gap-1 text-xs text-gray-500">{post.time} · <Globe2 size={11} /></div>
+    <article className="rounded-lg border border-gray-200 bg-white">
+      {post.likedBy && (
+        <div className="flex items-center gap-2 border-b border-gray-100 px-3 py-2 text-[12px] text-gray-600">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-300 text-[9px] font-semibold text-slate-700">{post.likedBy.slice(0, 2).toUpperCase()}</span>
+          <b className="font-semibold">{post.likedBy}</b>
+          <span className="ml-auto flex gap-3 text-gray-500"><Ellipsis size={16} /><X size={16} /></span>
         </div>
+      )}
+      <div className="flex gap-2.5 px-3 pt-3">
+        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${post.color}`}>{post.initials}</div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1 text-[14px] font-semibold text-gray-900">{post.author} {post.degree && <span className="text-[12px] font-normal text-gray-500">· {post.degree}</span>}</div>
+          <div className="truncate text-[12px] text-gray-500">{post.headline}</div>
+          <div className="flex items-center gap-1 text-[12px] text-gray-500">{post.time} · <Globe2 size={11} /></div>
+        </div>
+        {!post.likedBy && <span className="flex gap-3 text-gray-500"><Ellipsis size={18} /><X size={18} /></span>}
+        {post.likedBy && post.degree !== "1st" && <span className="text-[14px] font-semibold text-[#0a66c2]">+ Follow</span>}
       </div>
-      <div className="whitespace-pre-line px-4 py-3 text-sm leading-relaxed text-gray-800">{translated ? plain : post.body}</div>
+      <div className="whitespace-pre-line px-3 py-2.5 text-[14px] leading-[1.45] text-gray-900">{translated ? plain : post.body}</div>
 
       {post.attachment && (
-        <div className="mx-4 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5">
+        <div className="mx-3 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5">
           <div className="text-sm font-semibold text-gray-800">{post.attachment.title}</div>
           <div className="text-xs text-gray-500">{post.attachment.subtitle}</div>
         </div>
       )}
 
       {post.isAiSlop && (
-        <div className="px-4 pb-2">
+        <div className="px-3 pb-2">
           {translator.unlocked ? (
             <button onClick={() => setTranslated((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <Languages size={13} /> {translated ? "Show original" : "Translate Corporate BS"}
@@ -403,7 +473,7 @@ function PostCard({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 pb-2 text-xs text-gray-500">
+      <div className="flex items-center justify-between border-b border-gray-100 px-3 pb-2 text-xs text-gray-500">
         <span>👍❤️💡 {post.reactions.toLocaleString()}</span>
         <span>{post.comments.toLocaleString()} comments · {post.reposts.toLocaleString()} reposts</span>
       </div>

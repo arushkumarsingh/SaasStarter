@@ -43,7 +43,7 @@ export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: (
             <X size={18} />
           </button>
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium">
-            <Lock size={12} /> FeaturePledge pre-order
+            <Lock size={12} /> SaasStarter pre-order
           </div>
           <h2 id="pledge-title" className="text-xl font-semibold leading-snug">{feature.title}</h2>
           <p className="mt-1 text-sm text-white/85">{feature.description}</p>

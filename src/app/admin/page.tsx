@@ -54,7 +54,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600"><Zap size={18} /></div>
             <div>
-              <div className="text-base font-semibold leading-tight">FeaturePledge</div>
+              <div className="text-base font-semibold leading-tight">SaasStarter</div>
               <div className="text-xs text-slate-400">PM Dashboard · Roadmap by real dollars</div>
             </div>
           </div>

@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Pledge window closed" }, { status: 409 });
 
     const customer = await stripe.customers.create({
-      name: "Alex Rivera (demo)",
+      name: "Arush Kumar Singh (demo)",
       metadata: { demoUserId },
     });
 

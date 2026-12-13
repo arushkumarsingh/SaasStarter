@@ -1,4 +1,4 @@
-# FeaturePledge — Product Specification (Hackathon Demo Scope)
+# SaasStarter — Product Specification (Hackathon Demo Scope)
 
 > **CRITICAL FOR AGENT / BUILDER:** This is a **hackathon prototype built strictly for a 95-second live demo**, NOT a production SaaS deployment.
 > * **DO NOT** build user authentication, login screens, email verification, multi-tenancy, or cloud deployment pipelines.
@@ -7,7 +7,7 @@
 
 ## 1. Core Concept
 
-**FeaturePledge** is a "Skin-in-the-Game" Product Roadmap embedded inside a **LinkedIn Feed Clone**. Instead of free upvotes, users pre-order locked features for **$5** using Stripe Checkout in **Setup Mode** (**$0 charged today**). When the PM clicks **"Ship Feature"** on the Admin Dashboard, the backend fires an **Off-Session PaymentIntent** via Stripe, and the `payment_intent.succeeded` webhook automatically unlocks the feature live in the user's feed.
+**SaasStarter** is a "Skin-in-the-Game" Product Roadmap embedded inside a **LinkedIn Feed Clone**. Instead of free upvotes, users pre-order locked features for **$5** using Stripe Checkout in **Setup Mode** (**$0 charged today**). When the PM clicks **"Ship Feature"** on the Admin Dashboard, the backend fires an **Off-Session PaymentIntent** via Stripe, and the `payment_intent.succeeded` webhook automatically unlocks the feature live in the user's feed.
 
 ---
 
@@ -19,7 +19,7 @@ A clean, recognizable LinkedIn-style feed for a hardcoded demo user (`demo_user_
 * **Top Feature Bar (The Hook):**
   * Displays the locked feature toggle: **`🔒 AI-Slop Filter — Pre-order ($5)`**.
   * **3 Visual States:**
-    1. `LOCKED`: Clicking opens the **FeaturePledge Modal** explaining: *"Pre-order for $5. $0.00 charged today. Auto-expires in 30 days if we don't ship."* + **"Pledge $5 via Stripe"** button.
+    1. `LOCKED`: Clicking opens the **SaasStarter Modal** explaining: *"Pre-order for $5. $0.00 charged today. Auto-expires in 30 days if we don't ship."* + **"Pledge $5 via Stripe"** button.
     2. `PLEDGED`: Shows **`⏳ Pledged ($5) — Waiting for Ship`** (card saved, not yet charged).
     3. `UNLOCKED`: Automatically flips live (via 1-second polling) to **`✅ AI-Slop Filter — Unlocked!`** with an interactive **ON/OFF toggle switch**.
 * **The Feed (4 Hardcoded Posts):**

@@ -11,8 +11,8 @@
 
 1. Scaffold the Next.js app and install dependencies:
 ```bash
-npx create-next-app@latest featurepledge --ts --tailwind --app --src-dir
-cd featurepledge
+npx create-next-app@latest saasstarter --ts --tailwind --app --src-dir
+cd saasstarter
 npm install stripe @supabase/supabase-js inngest lucide-react
 
 ```
@@ -88,7 +88,7 @@ insert into features (id, title, description, upvotes, pledge_price_cents, commi
 * `supabaseAdmin` (using `SUPABASE_SERVICE_ROLE_KEY`) for API routes, webhooks, and Inngest functions.
 
 
-3. **`src/lib/inngest.ts`:** Initialize `export const inngest = new Inngest({ id: 'featurepledge' })`.
+3. **`src/lib/inngest.ts`:** Initialize `export const inngest = new Inngest({ id: 'saasstarter' })`.
 
 ---
 
