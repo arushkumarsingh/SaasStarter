@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Globe, Rocket, ShieldCheck, Wallet } from "lucide-react";
 import { Mark } from "@/components/Mark";
+import { BuiltWith } from "@/components/landing/BuiltWith";
 import { HeroCard } from "@/components/landing/HeroCard";
 
 const REPO = "https://github.com/arushkumarsingh/SaasStarter";
@@ -12,10 +13,6 @@ const STEPS = [
   { icon: CalendarClock, n: "04", title: "30-day trust rule", text: "If you don't ship in 30 days, the pledge expires and the saved card is detached from Stripe. It can never be charged." },
 ];
 
-const BUILT_WITH = [
-  "Stripe", "Supabase", "Inngest", "Vercel", "GitHub", "Claude Code", "Next.js 16", "React 19", "TypeScript",
-  "Tailwind CSS v4", "shadcn/ui", "21st.dev", "lucide-react", "Playwright",
-];
 
 const STATS = [
   { v: "$0", l: "charged until you ship" },
@@ -119,15 +116,7 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Built with */}
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-10">
-          <div className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-sky-200/70">Built with</div>
-          <div className="flex flex-wrap gap-2">
-            {BUILT_WITH.map((t) => (
-              <span key={t} className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/85">{t}</span>
-            ))}
-          </div>
-        </div>
+        <BuiltWith />
 
         {/* Footer */}
         <footer className="relative border-t border-white/10">
