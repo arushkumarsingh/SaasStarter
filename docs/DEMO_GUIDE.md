@@ -1,6 +1,6 @@
 # SaasStarter: demo guide (95 seconds)
 
-Two windows side by side. Left: https://saasstarter-app.vercel.app (feed). Right: https://saasstarter-app.vercel.app/admin (PM dashboard).
+Two windows side by side. Left: https://saasstarter-app.vercel.app/app (feed; landing at /). Right: https://saasstarter-app.vercel.app/admin (PM dashboard).
 Stripe Dashboard (test mode, Payments) in a background tab. Copy `4242424242424242`. Click **Reset Demo** first.
 
 | Time | Screen | Say | Do |
