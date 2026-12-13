@@ -7,7 +7,6 @@ import { DEMO_USER_ID, formatMoney, formatUsd, type Feature, type Pledge } from 
 import { getLocale } from "./i18n";
 import { maybeStartAutoBuild, runAutoBuildInline } from "./autobuild";
 import { after } from "next/server";
-import { inngest, inngestConfigured } from "./inngest";
 
 /**
  * All pledge state transitions live here so the Stripe webhook, the redirect
@@ -355,14 +354,7 @@ export async function resetDemo() {
 async function triggerAutoBuildIfReady(featureId: string) {
   try {
     if (!(await maybeStartAutoBuild(featureId))) return;
-    if (inngestConfigured) {
-      try {
-        await inngest.send({ name: "feature/threshold-hit", data: { featureId } });
-        return;
-      } catch (e) {
-        console.warn("Inngest unreachable, running autobuild inline:", (e as Error).message);
-      }
-    }
+    // Inline (not Inngest) so each stage lasts exactly 5 s on stage; Inngest step latency made the pacing unpredictable.
     after(() => runAutoBuildInline(featureId));
   } catch (e) {
     console.error("autobuild trigger failed", e);

@@ -14,7 +14,7 @@ export const STAGES: { status: BuildStatus; pauseMs: number }[] = [
   { status: "coding", pauseMs: 5000 },
   { status: "testing", pauseMs: 5000 },
   { status: "pr_open", pauseMs: 5000 },
-  { status: "merged", pauseMs: 5000 },
+  { status: "merged", pauseMs: 0 },
 ];
 
 const IMPLEMENTATION: Record<string, string> = {
