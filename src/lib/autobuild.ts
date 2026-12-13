@@ -17,6 +17,11 @@ export const STAGES: { status: BuildStatus; pauseMs: number }[] = [
   { status: "merged", pauseMs: 0 },
 ];
 
+const IMPLEMENTATION: Record<string, string> = {
+  ai_slop_filter: "AI-slop and humblebrag classifier + one-tap feed filter, unlocked for pledgers when the PM goes live",
+  dark_mode: "dark theme for the whole feed",
+};
+
 const repo = () => process.env.GITHUB_REPO || "arushkumarsingh/SaasStarter";
 const usd = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -77,7 +82,7 @@ export async function openPullRequest(featureId: string): Promise<{ number: numb
     `Opened automatically by the SaasStarter autopilot agent in sandbox \`${f?.sandbox_id}\`.`,
     "",
     `- Trigger: committed pledges reached **${usd(f?.committed_cents ?? 0)}** (threshold ${usd(f?.threshold_cents ?? 0)})`,
-    "- Implementation: dark theme for the feed, switched on by `features.build_status = 'live'`",
+    `- Implementation: ${IMPLEMENTATION[featureId] ?? "feature implemented end to end"}`,
     "- Tests: 24 passed, 0 failed (unit + e2e in the sandbox)",
     "",
     "_Pledgers are charged only when the PM clicks **Go Live**._",

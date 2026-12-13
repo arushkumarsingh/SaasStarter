@@ -44,7 +44,7 @@ export function FeaturesMenu({
   function action(f: Feature) {
     const p = pledgeOf(pledges, f.id);
     const chip = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold";
-    if (f.id === "dark_mode" && f.build_status === "live") return <span className={`${chip} bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200`}><CheckCircle2 size={13} /> Live</span>;
+    if (f.id === "dark_mode" && f.status === "shipped") return <span className={`${chip} bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200`}><CheckCircle2 size={13} /> Live</span>;
     if (p?.status === "charged") {
       if (f.id === "ai_slop_filter") {
         return (

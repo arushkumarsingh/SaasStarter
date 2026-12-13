@@ -84,7 +84,9 @@ export default function FeedPage() {
   const translatorUnlocked = secondPledge?.status === "charged";
   const dark = features.find((f) => f.id === DARK_FEATURE);
   // v2 of the front end: the whole feed re-themes for everyone the moment the PM clicks Go Live.
-  const darkLive = dark?.build_status === "live";
+  const darkLive = dark?.status === "shipped";
+  const slop = features.find((f) => f.id === MAIN_FEATURE);
+  const slopLive = slop?.build_status === "live";
   const [themePref, setThemePref] = useState<"dark" | "light">("dark");
   const [upvoted, setUpvoted] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -252,9 +254,9 @@ export default function FeedPage() {
 
         {/* Center: feature bar + feed */}
         <section className="min-w-0 space-y-2">
-          {darkOn && (
+          {slopLive && (
             <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 py-2 text-sm font-medium text-sky-800">
-              <Moon size={16} /> Dark Mode just shipped, built by an agent and merged as PR #{dark?.pr_number}
+              <Sparkles size={16} /> AI-Slop Filter just shipped: built by an agent, tested, merged as PR #{slop?.pr_number}
             </div>
           )}
 
