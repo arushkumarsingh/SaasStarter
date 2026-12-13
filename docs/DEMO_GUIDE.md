@@ -23,7 +23,7 @@ Extra proof if asked or if time allows:
 
 ## Autopilot (the hero moment): AI-Slop Filter builds itself
 
-The feature sits at $4,195 of a $4,200 threshold. One pledge triggers the agent.
+The feature sits at $999,995 of a $1,000,000 threshold. One pledge triggers the agent.
 
 1. On `/app`, open **Features** (top right) and click **Pre-order ($5)** on the AI-Slop Filter. First time: Stripe Checkout (4242 card). Next times: **Pledge $5 · 1 click** with the saved card.
 2. Admin: the Autopilot card animates Sandbox spawned, Agent implements, Tests pass, PR opened, PR merged (about 20 s).
