@@ -25,24 +25,24 @@
 
 /* Admin (PM dashboard) uses the dark token set via a `dark` wrapper class. */
 .dark {
-  --background: #0a0e1d;
-  --foreground: #f1f5f9;
-  --card: #0f1530;
-  --card-foreground: #f1f5f9;
-  --popover: #121a3a;
-  --popover-foreground: #f1f5f9;
-  --primary: #f1f5f9;
-  --primary-foreground: #0a0e1d;
-  --secondary: rgba(255,255,255,0.07);
-  --secondary-foreground: #f1f5f9;
-  --muted: rgba(255,255,255,0.06);
-  --muted-foreground: #8b95b0;
-  --accent: rgba(255,255,255,0.08);
-  --accent-foreground: #f1f5f9;
+  --background: #0a1230;
+  --foreground: #eef3fb;
+  --card: rgba(168,192,226,0.06);
+  --card-foreground: #eef3fb;
+  --popover: #14224d;
+  --popover-foreground: #eef3fb;
+  --primary: #f7e6d6;
+  --primary-foreground: #0f1b3d;
+  --secondary: rgba(168,192,226,0.12);
+  --secondary-foreground: #eef3fb;
+  --muted: rgba(168,192,226,0.09);
+  --muted-foreground: #93a4c6;
+  --accent: rgba(168,192,226,0.14);
+  --accent-foreground: #eef3fb;
   --destructive: #f87171;
-  --border: rgba(255,255,255,0.09);
-  --input: rgba(255,255,255,0.12);
-  --ring: #6366f1;
+  --border: rgba(168,192,226,0.16);
+  --input: rgba(168,192,226,0.2);
+  --ring: #6f8fc4;
 }
 
 @theme inline {
@@ -125,9 +125,9 @@ html { scroll-behavior: smooth; }
 .feed-dark .bg-gray-900 { background-color: #e6e8eb; color: #0b0d10; }
 .feed-dark .bg-emerald-50 { background-color: rgba(16,185,129,.14); }
 .feed-dark .bg-amber-50 { background-color: rgba(245,158,11,.14); }
-.feed-dark .bg-indigo-50 { background-color: rgba(99,102,241,.18); }
-.feed-dark .border-indigo-300 { border-color: rgba(129,140,248,.4); }
-.feed-dark .text-indigo-800 { color: #c7d2fe; }
+.feed-dark .bg-sky-50 { background-color: rgba(99,102,241,.18); }
+.feed-dark .border-sky-300 { border-color: rgba(129,140,248,.4); }
+.feed-dark .text-sky-800 { color: #c7d2fe; }
 .feed-dark .text-emerald-800, .feed-dark .text-emerald-700 { color: #6ee7b7; }
 .feed-dark .text-amber-800 { color: #fcd34d; }
 .feed-dark header { border-color: #2b3138; }

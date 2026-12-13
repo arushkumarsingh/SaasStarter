@@ -1,4 +1,5 @@
 -- SaasStarter schema. Idempotent: safe to re-run (drops and recreates demo tables).
+drop table if exists saved_cards cascade;
 drop table if exists activity_log cascade;
 drop table if exists pledges cascade;
 drop table if exists features cascade;
@@ -39,6 +40,16 @@ create table pledges (
   created_at timestamptz default now()
 );
 
+-- One saved card per demo user (set by the first Checkout) so later pledges are one click. Server-only; kept across demo resets.
+create table saved_cards (
+  demo_user_id text primary key,
+  stripe_customer_id text not null,
+  stripe_payment_method_id text not null,
+  brand text,
+  last4 text,
+  updated_at timestamptz default now()
+);
+
 -- Live activity log shown at the bottom of /admin
 create table activity_log (
   id bigint generated always as identity primary key,
@@ -54,16 +65,24 @@ returns void language sql as $$
   update features set committed_cents = committed_cents + p_amount where id = p_feature_id;
 $$;
 
+create or replace function adjust_upvotes(p_feature_id text, p_delta int)
+returns void language sql as $$
+  update features set upvotes = greatest(0, upvotes + p_delta) where id = p_feature_id;
+$$;
+
 -- RLS: browsers (publishable/anon key) may only READ. All writes go through the server's secret key.
 alter table features enable row level security;
 alter table pledges enable row level security;
 alter table activity_log enable row level security;
+alter table saved_cards enable row level security; -- no policies: only the server secret key can touch it
 create policy "public read features" on features for select using (true);
 create policy "public read pledges" on pledges for select using (true);
 create policy "public read activity" on activity_log for select using (true);
 grant select on features, pledges, activity_log to anon, authenticated;
 grant all on features, pledges, activity_log to service_role;
+grant all on saved_cards to service_role;
 grant execute on function increment_committed(text, int) to service_role;
+grant execute on function adjust_upvotes(text, int) to service_role;
 
 -- Realtime so both demo windows update without refresh
 do $$

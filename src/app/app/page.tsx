@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bell, BriefcaseBusiness, CheckCircle2, ChevronDown, Ellipsis, Globe, Globe2, Grid3x3, Home, Hourglass, ImageIcon, Languages,
+  Bell, BriefcaseBusiness, ChevronDown, Ellipsis, Globe2, Grid3x3, Home, Hourglass, ImageIcon, Languages,
   Lock, Megaphone, MessageCircle, MessageSquareText, Newspaper, Repeat2, Search, Send, ShieldCheck, Sparkles, SquarePen,
-  Loader2, Moon, ThumbsUp, TriangleAlert, Users, Video, X,
+  Moon, Sun, ThumbsUp, Users, Video, X,
 } from "lucide-react";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useLocale } from "@/hooks/useLocale";
+import { FeaturesMenu } from "@/components/FeaturesMenu";
 import { PledgeModal } from "@/components/PledgeModal";
 import { Avatar } from "@/components/Avatar";
 import { LanguageMenu } from "@/components/LanguageMenu";
@@ -47,7 +48,7 @@ const POSTS: Post[] = [
     time: "5h", degree: "2nd", isAiSlop: true, reactions: 8932, comments: 1402, reposts: 388,
   },
   {
-    id: "p3", author: "Meera Krishnan", headline: "Engineering Manager · Fintech · London", initials: "MK", color: "bg-indigo-600",
+    id: "p3", author: "Meera Krishnan", headline: "Engineering Manager · Fintech · London", initials: "MK", color: "bg-sky-600",
     time: "8h", degree: "2nd", isAiSlop: false, reactions: 642, comments: 58, reposts: 77,
   },
   {
@@ -74,18 +75,52 @@ export default function FeedPage() {
   const { loc, t, setLocale } = useLocale();
   const [modalFeature, setModalFeature] = useState<Feature | null>(null);
   const [filterOn, setFilterOn] = useState(false);
-  const [toast, setToast] = useState<{ kind: "ok" | "warn"; key: "toastSaved" | "toastCanceled" | "toastRecovered" | "toastFail"; extra?: string } | null>(null);
+  const [toast, setToast] = useState<{ kind: "ok" | "warn"; key?: "toastSaved" | "toastCanceled" | "toastRecovered" | "toastFail"; extra?: string; text?: string } | null>(null);
 
-  const main = features.find((f) => f.id === MAIN_FEATURE);
   const second = features.find((f) => f.id === SECOND_FEATURE);
   const mainPledge = latestPledge(pledges, MAIN_FEATURE);
   const secondPledge = latestPledge(pledges, SECOND_FEATURE);
   const unlocked = mainPledge?.status === "charged";
   const translatorUnlocked = secondPledge?.status === "charged";
   const dark = features.find((f) => f.id === DARK_FEATURE);
-  const darkPledge = latestPledge(pledges, DARK_FEATURE);
   // v2 of the front end: the whole feed re-themes for everyone the moment the PM clicks Go Live.
   const darkLive = dark?.build_status === "live";
+  const [themePref, setThemePref] = useState<"dark" | "light">("dark");
+  const [upvoted, setUpvoted] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    // Restore browser-local preferences after hydration.
+    const id = setTimeout(() => {
+      setThemePref(localStorage.getItem("saasstarter-theme") === "light" ? "light" : "dark");
+      try { setUpvoted(new Set(JSON.parse(localStorage.getItem("saasstarter-upvoted") || "[]"))); } catch {}
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+  const darkOn = darkLive && themePref === "dark";
+  function toggleTheme() {
+    if (!darkLive) { if (dark) setModalFeature(dark); return; } // not shipped yet: offer the pre-order
+    const next = themePref === "dark" ? "light" : "dark";
+    setThemePref(next);
+    localStorage.setItem("saasstarter-theme", next);
+  }
+  function toggleUpvote(id: string) {
+    const on = !upvoted.has(id);
+    const next = new Set(upvoted);
+    if (on) next.add(id); else next.delete(id);
+    setUpvoted(next);
+    localStorage.setItem("saasstarter-upvoted", JSON.stringify([...next]));
+    fetch("/api/upvote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ featureId: id, delta: on ? 1 : -1 }) }).catch(() => {});
+  }
+
+  // Announce unlocks (the Features menu is closed, so the green chip alone could be missed).
+  const prevUnlocked = useRef(false);
+  useEffect(() => {
+    if (unlocked && !prevUnlocked.current && loaded) {
+      const id = setTimeout(() => setToast({ kind: "ok", text: fmt(t.unlocked, { name: t.filterName }) }), 0);
+      prevUnlocked.current = true;
+      return () => clearTimeout(id);
+    }
+    prevUnlocked.current = unlocked;
+  }, [unlocked, loaded, t]);
 
   // Turn the filter off whenever the entitlement goes away (e.g. demo reset).
   const effectiveFilterOn = unlocked && filterOn;
@@ -126,7 +161,7 @@ export default function FeedPage() {
   const zero = formatMoney(0, loc.currency, loc.tag);
 
   return (
-    <div className={`min-h-screen bg-[#f4f2ee] transition-colors duration-700 ${darkLive ? "feed-dark" : ""}`}>
+    <div className={`min-h-screen bg-[#f4f2ee] transition-colors duration-700 ${darkOn ? "feed-dark" : ""}`}>
       {/* Top nav */}
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
         <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 px-3">
@@ -156,6 +191,27 @@ export default function FeedPage() {
             </div>
             <div className="ml-3 hidden flex-col items-center text-[12px] text-gray-500 xl:flex"><Grid3x3 size={20} /><span>{t.forBusiness} ▾</span></div>
             <LanguageMenu loc={loc} label={t.language} onChange={setLocale} />
+            <FeaturesMenu
+              features={features}
+              pledges={pledges}
+              loc={loc}
+              t={t}
+              upvoted={upvoted}
+              onUpvote={toggleUpvote}
+              onPledge={setModalFeature}
+              filterOn={effectiveFilterOn}
+              onToggleFilter={() => setFilterOn((v) => !v)}
+              pledgeOf={latestPledge}
+            />
+            <button
+              onClick={toggleTheme}
+              aria-label={darkOn ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkLive ? (darkOn ? "Switch to light mode" : "Switch to dark mode") : "Dark Mode: pre-order to unlock"}
+              className="ml-2 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+            >
+              {darkOn ? <Sun size={16} /> : <Moon size={16} />}
+              {!darkLive && <Lock size={9} className="absolute ml-4 mt-4 text-gray-500" />}
+            </button>
           </nav>
         </div>
       </header>
@@ -164,7 +220,7 @@ export default function FeedPage() {
         {/* Left: profile */}
         <aside className="hidden space-y-2 md:block">
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <div className="h-14 bg-gradient-to-r from-slate-700 via-sky-800 to-indigo-700" />
+            <div className="h-14 bg-gradient-to-r from-slate-700 via-sky-800 to-sky-700" />
             <div className="-mt-9 px-3 pb-3">
               <Avatar size={72} className="border-2 border-white" />
               <div className="mt-2 flex items-center gap-1 text-[16px] font-semibold leading-tight">Arush Kumar Singh <ShieldCheck size={14} className="text-gray-600" /></div>
@@ -196,20 +252,8 @@ export default function FeedPage() {
 
         {/* Center: feature bar + feed */}
         <section className="min-w-0 space-y-2">
-          <FeatureBar
-            t={t}
-            loc={loc}
-            feature={main}
-            pledge={mainPledge}
-            loaded={loaded}
-            filterOn={effectiveFilterOn}
-            onToggle={() => setFilterOn((v) => !v)}
-            onPledge={() => main && setModalFeature(main)}
-          />
-
-          {dark && !darkLive && <DarkModeBar feature={dark} pledge={darkPledge} loc={loc} onPledge={() => setModalFeature(dark)} />}
-          {darkLive && (
-            <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-indigo-300 bg-indigo-50 py-2 text-sm font-medium text-indigo-800">
+          {darkOn && (
+            <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 py-2 text-sm font-medium text-sky-800">
               <Moon size={16} /> Dark Mode just shipped, built by an agent and merged as PR #{dark?.pr_number}
             </div>
           )}
@@ -292,117 +336,13 @@ export default function FeedPage() {
         </ul>
       </div>
 
-      {modalFeature && <PledgeModal feature={modalFeature} loc={loc} t={t} onClose={() => setModalFeature(null)} />}
+      {modalFeature && <PledgeModal feature={modalFeature} loc={loc} t={t} onClose={() => setModalFeature(null)} onPledged={() => { setModalFeature(null); setToast({ kind: "ok", key: "toastSaved" }); }} />}
 
       {toast && (
         <div className={`slide-in fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-lg ${toast.kind === "ok" ? "bg-gray-900" : "bg-amber-600"}`}>
-          {fmt(t[toast.key], { zero })}{toast.extra ? ` (${toast.extra})` : ""}
+          {toast.text ?? (toast.key ? fmt(t[toast.key], { zero }) : "")}{toast.extra ? ` (${toast.extra})` : ""}
         </div>
       )}
-    </div>
-  );
-}
-
-function DarkModeBar({ feature, pledge, loc, onPledge }: { feature: Feature; pledge?: Pledge; loc: LocaleInfo; onPledge: () => void }) {
-  const building = feature.build_status !== "idle" && feature.build_status !== "merged";
-  const price = formatMoney(pledge?.charge_amount ?? loc.price, pledge?.currency ?? loc.currency, loc.tag);
-  const label: Record<string, string> = { spawning: "Spawning a sandbox…", coding: "An agent is building it…", testing: "Running tests…", pr_open: "Pull request open…", merged: "Built and merged. Going live soon" };
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900"><Moon size={16} /> {feature.title}</div>
-        <div className="mt-0.5 text-xs text-gray-500">
-          {pledge ? (building || feature.build_status === "merged" ? label[feature.build_status] : "Pledged. Almost there, builds automatically at the goal.") : "Funding goal reached? An AI agent builds it and ships it."}
-        </div>
-      </div>
-      {pledge ? (
-        <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
-          {building ? <Loader2 size={15} className="animate-spin" /> : <Hourglass size={15} className="animate-pulse" />} Pledged ({price})
-        </span>
-      ) : (
-        <button onClick={onPledge} className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
-          <Lock size={15} /> Dark Mode: Pre-order ({price})
-        </button>
-      )}
-    </div>
-  );
-}
-
-function FeatureBar({
-  t, loc, feature, pledge, loaded, filterOn, onToggle, onPledge,
-}: {
-  t: Dict;
-  loc: LocaleInfo;
-  feature?: Feature;
-  pledge?: Pledge;
-  loaded: boolean;
-  filterOn: boolean;
-  onToggle: () => void;
-  onPledge: () => void;
-}) {
-  const status = pledge?.status;
-  const name = t.filterName;
-  // Before pledging: the selected region's price. After: the currency the buyer actually pledged in.
-  const price = formatMoney(loc.price, loc.currency, loc.tag);
-  const pledgedPrice = pledge ? formatMoney(pledge.charge_amount ?? pledge.amount_cents, pledge.currency, loc.tag) : price;
-  const zero = formatMoney(0, pledge?.currency ?? loc.currency, loc.tag);
-
-  let content: React.ReactNode;
-  if (!loaded || !feature) {
-    content = <div className="h-11 w-72 animate-pulse rounded-full bg-gray-100" />;
-  } else if (status === "charged") {
-    content = (
-      <div key="unlocked" className="pop flex flex-wrap items-center gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2.5 text-[15px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          <CheckCircle2 size={18} /> {fmt(t.unlocked, { name })}
-        </span>
-        <button onClick={onToggle} role="switch" aria-checked={filterOn} className="group inline-flex items-center gap-2.5 text-sm font-medium text-gray-700">
-          <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 ${filterOn ? "bg-emerald-500" : "bg-gray-300"}`}>
-            <span className={`absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-300 ${filterOn ? "translate-x-[22px]" : "translate-x-0.5"}`} />
-          </span>
-          {filterOn ? t.on : t.off}
-        </button>
-      </div>
-    );
-  } else if (status === "pledged") {
-    content = (
-      <span key="pledged" className="pop inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2.5 text-[15px] font-semibold text-amber-800 ring-1 ring-amber-200">
-        <Hourglass size={18} className="animate-pulse" /> {fmt(t.pledgedWaiting, { price: pledgedPrice })}
-      </span>
-    );
-  } else if (status === "failed") {
-    content = (
-      <a key="failed" href={pledge?.recovery_url ?? "#"} className="pop inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2.5 text-[15px] font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-100">
-        <TriangleAlert size={18} /> {fmt(t.declined, { price: pledgedPrice })}
-      </a>
-    );
-  } else if (feature.status === "shipped") {
-    content = (
-      <span className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2.5 text-[15px] font-semibold text-gray-500">
-        <Lock size={16} /> {fmt(t.closed, { name })}
-      </span>
-    );
-  } else {
-    content = (
-      <button key="locked" onClick={onPledge} className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-black">
-        <Lock size={16} /> {fmt(t.preorder, { name, price })}
-      </button>
-    );
-  }
-
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">{t.feedControls}</div>
-        <div className="flex items-center gap-1.5 text-[11px] text-gray-500"><Globe size={12} className="text-[#0a66c2]" /> {fmt(t.crossBorder, { currency: loc.currency.toUpperCase() })}</div>
-      </div>
-      {content}
-      {status === "pledged" && feature && (
-        <div className="mt-2 text-xs text-gray-500">
-          {fmt(t.savedNote, { zero, date: new Date(feature.expires_at).toLocaleDateString(loc.tag, { month: "short", day: "numeric" }) })}
-        </div>
-      )}
-      {status === "expired" && <div className="mt-2 text-xs text-gray-500">{t.expiredNote}</div>}
     </div>
   );
 }

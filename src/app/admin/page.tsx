@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, ThumbsUp, Users, Zap } from "lucide-react";
+import { CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, ThumbsUp, Users } from "lucide-react";
+import { Mark } from "@/components/Mark";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AutopilotCard } from "@/components/admin/AutopilotCard";
@@ -37,12 +38,12 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+    <div className="dark min-h-screen bg-[linear-gradient(180deg,#14224d_0%,#0e1a42_28%,#0a1230_100%)] bg-fixed text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-[#0e1a42]/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-indigo-500 text-white"><Zap size={16} /></div>
-            <span className="font-semibold tracking-tight">SaasStarter</span>
+            <Mark className="size-7 text-[#a8c0e2]" />
+            <span className="font-display text-2xl leading-none">SaasStarter</span>
             <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">Admin</span>
           </div>
           <nav className="ml-auto flex items-center gap-1 text-sm">
@@ -55,7 +56,7 @@ export default function AdminPage() {
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Roadmap by real dollars</h1>
+            <h1 className="font-display text-4xl leading-none tracking-tight">Roadmap by real dollars</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {sort === "upvotes" ? "Ranked by free upvotes: what users say." : "Ranked by committed dollars: what users pay."}
             </p>
@@ -75,7 +76,7 @@ export default function AdminPage() {
           <Stat label="Committed revenue" value={formatUsd(animatedTotal)} accent="text-emerald-300" icon={<DollarSign size={15} />} />
           <Stat label="Free upvotes" value={totalUpvotes.toLocaleString()} icon={<ThumbsUp size={15} />} />
           <Stat label="Live pledgers" value={String(pledges.filter((p) => p.status === "pledged").length)} accent="text-amber-300" icon={<Users size={15} />} />
-          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-violet-300" icon={<CheckCircle2 size={15} />} />
+          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-amber-200" icon={<CheckCircle2 size={15} />} />
         </div>
 
         {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</div>}
@@ -119,9 +120,9 @@ function Stat({ label, value, accent = "text-foreground", icon }: { label: strin
 
 const KIND_STYLE: Record<string, string> = {
   setup: "text-sky-300",
-  build: "text-indigo-300",
+  build: "text-sky-300",
   pledge: "text-amber-300",
-  ship: "text-violet-300",
+  ship: "text-amber-200",
   charge: "text-emerald-300",
   failed: "text-red-300",
   expired: "text-orange-300",

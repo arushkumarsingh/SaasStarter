@@ -60,7 +60,7 @@ export function HeroCard() {
           <div key={revenue} className="flash rounded px-1 font-display text-4xl tabular-nums">${revenue.toLocaleString("en-US")}</div>
           <div className="text-right text-xs text-white/50">64 upvotes<br />$5 per pledge</div>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 to-emerald-300 transition-all duration-700" style={{ width: `${(step + 1) * 33.3}%` }} /></div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-sky-300 to-emerald-300 transition-all duration-700" style={{ width: `${(step + 1) * 33.3}%` }} /></div>
       </div>
     </div>
   );

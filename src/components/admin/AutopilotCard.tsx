@@ -26,10 +26,10 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
   const remaining = Math.max(0, threshold - feature.committed_cents);
 
   return (
-    <Card className={cn("gap-5 rounded-xl p-5 shadow-sm", !idle && !live && "border-indigo-400/40", merged && "border-emerald-400/50")}>
+    <Card className={cn("gap-5 rounded-xl p-5 shadow-sm", !idle && !live && "border-sky-400/40", merged && "border-emerald-400/50")}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-indigo-300"><Target size={13} /> Autopilot</div>
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-sky-300"><Target size={13} /> Autopilot</div>
           <h2 className="mt-1 truncate text-lg font-semibold">{feature.title}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {idle && `At ${formatUsd(threshold)} committed, an agent spawns a sandbox, builds it, tests it and opens a PR.`}
@@ -54,7 +54,7 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
             <span className="text-muted-foreground">{remaining > 0 ? `${formatUsd(remaining)} to go` : "ready"}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-300 transition-all duration-700" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300 transition-all duration-700" style={{ width: `${pct}%` }} />
           </div>
         </div>
       ) : (
@@ -66,12 +66,12 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
               const active = cur === stepIdx && !done;
               const Icon = s.icon;
               return (
-                <li key={s.key} className={cn("relative rounded-lg border p-3 transition-all duration-500", done ? "border-emerald-400/30 bg-emerald-400/[0.06]" : active ? "border-indigo-400/60 bg-indigo-400/10 shadow-[0_0_24px_-6px_rgba(129,140,248,0.8)]" : "border-border opacity-50")}>
+                <li key={s.key} className={cn("relative rounded-lg border p-3 transition-all duration-500", done ? "border-emerald-400/30 bg-emerald-400/[0.06]" : active ? "border-sky-400/60 bg-sky-400/10 shadow-[0_0_24px_-6px_rgba(125,170,235,0.8)]" : "border-border opacity-50")}>
                   <div className="flex items-center justify-between">
-                    <span className={cn("flex size-8 items-center justify-center rounded-md", done ? "bg-emerald-400/20 text-emerald-300" : active ? "bg-indigo-400/20 text-indigo-200" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("flex size-8 items-center justify-center rounded-md", done ? "bg-emerald-400/20 text-emerald-300" : active ? "bg-sky-400/20 text-sky-200" : "bg-muted text-muted-foreground")}>
                       {done ? <Check size={16} /> : <Icon size={16} className={active ? "animate-pulse" : ""} />}
                     </span>
-                    {active && <Loader2 size={14} className="animate-spin text-indigo-300" />}
+                    {active && <Loader2 size={14} className="animate-spin text-sky-300" />}
                   </div>
                   <div className="mt-2 text-sm font-medium">{s.label}</div>
                   <div className="text-[11px] text-muted-foreground">{s.sub}</div>
@@ -82,7 +82,7 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
             {feature.sandbox_id && <span>sandbox <span className="text-foreground">{feature.sandbox_id}</span></span>}
             {feature.pr_number && (
-              <a href={feature.pr_url ?? "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-indigo-300 hover:underline">
+              <a href={feature.pr_url ?? "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sky-300 hover:underline">
                 <GitPullRequest size={13} /> #{feature.pr_number} {feature.pr_title}
               </a>
             )}

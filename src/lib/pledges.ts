@@ -101,7 +101,14 @@ export async function recordPledgeFromSession(
   let cardLabel = "card";
   try {
     const pm = await stripe.paymentMethods.retrieve(paymentMethodId);
-    if (pm.card) cardLabel = `${pm.card.brand} •••• ${pm.card.last4}`;
+    if (pm.card) {
+      cardLabel = `${pm.card.brand} •••• ${pm.card.last4}`;
+      // Remember the card so the next pledge is one click (no second Checkout).
+      await supabaseAdmin.from("saved_cards").upsert({
+        demo_user_id: demoUserId, stripe_customer_id: customerId, stripe_payment_method_id: paymentMethodId,
+        brand: pm.card.brand, last4: pm.card.last4, updated_at: new Date().toISOString(),
+      });
+    }
   } catch {}
 
   await logActivity(
@@ -307,6 +314,7 @@ export async function expirePledge(pledgeId: string, opts: { force?: boolean } =
 
   await supabaseAdmin.rpc("increment_committed", { p_feature_id: pledge.feature_id, p_amount: -pledge.amount_cents });
   if (pledge.stripe_payment_method_id) {
+    await supabaseAdmin.from("saved_cards").delete().eq("stripe_payment_method_id", pledge.stripe_payment_method_id);
     try {
       await stripe.paymentMethods.detach(pledge.stripe_payment_method_id);
     } catch (e) {
@@ -359,4 +367,54 @@ async function triggerAutoBuildIfReady(featureId: string) {
   } catch (e) {
     console.error("autobuild trigger failed", e);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* One-click pledge with the card saved by the first Checkout          */
+/* ------------------------------------------------------------------ */
+
+export type SavedCard = { brand: string | null; last4: string | null };
+
+/** The demo user's saved card, verified against Stripe (a detached/expired card is forgotten). */
+export async function getSavedCard(demoUserId: string): Promise<(SavedCard & { customerId: string; paymentMethodId: string }) | null> {
+  const { data } = await supabaseAdmin.from("saved_cards").select("*").eq("demo_user_id", demoUserId).maybeSingle();
+  if (!data) return null;
+  try {
+    const pm = await stripe.paymentMethods.retrieve(data.stripe_payment_method_id);
+    if (pm.customer !== data.stripe_customer_id) throw new Error("detached");
+  } catch {
+    await supabaseAdmin.from("saved_cards").delete().eq("demo_user_id", demoUserId);
+    return null;
+  }
+  return { brand: data.brand, last4: data.last4, customerId: data.stripe_customer_id, paymentMethodId: data.stripe_payment_method_id };
+}
+
+/** Creates a pledge straight from the saved card: no Checkout, still $0 today. */
+export async function pledgeWithSavedCard(featureId: string, demoUserId: string, localeCode?: string): Promise<Pledge> {
+  const card = await getSavedCard(demoUserId);
+  if (!card) throw new Error("No saved card");
+  const feature = await getFeature(featureId);
+  if (!feature) throw new Error("Unknown feature");
+  if (feature.status !== "open") throw new Error("Feature already shipped");
+  if (new Date(feature.expires_at).getTime() < Date.now()) throw new Error("Pledge window closed");
+  const dup = await supabaseAdmin.from("pledges").select("id").eq("feature_id", featureId).eq("demo_user_id", demoUserId).in("status", ["pledged", "charged", "failed"]).limit(1);
+  if (dup.data?.length) throw new Error("You already pledged to this feature");
+
+  const loc = getLocale(localeCode);
+  const inserted = await supabaseAdmin
+    .from("pledges")
+    .insert({
+      feature_id: featureId, demo_user_id: demoUserId, stripe_customer_id: card.customerId,
+      stripe_payment_method_id: card.paymentMethodId, amount_cents: feature.pledge_price_cents,
+      currency: loc.currency, charge_amount: loc.price, locale: loc.code, status: "pledged",
+    })
+    .select("*")
+    .single();
+  if (inserted.error) throw new Error(inserted.error.message);
+
+  await supabaseAdmin.rpc("increment_committed", { p_feature_id: featureId, p_amount: feature.pledge_price_cents });
+  await triggerAutoBuildIfReady(featureId);
+  await logActivity("setup", `⚡ One-click pledge: reused saved ${card.brand} •••• ${card.last4} (${card.paymentMethodId.slice(0, 12)}…) — $0.00 charged today`, featureId);
+  await logActivity("pledge", `${demoUserId} pledged ${formatMoney(loc.price, loc.currency)} (${loc.country}) to "${feature.title}" with the saved card, no Checkout`, featureId);
+  return inserted.data as Pledge;
 }

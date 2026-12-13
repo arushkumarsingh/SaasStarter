@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarClock, CreditCard, Loader2, Lock, ShieldCheck, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarClock, CreditCard, Loader2, Lock, ShieldCheck, X, Zap } from "lucide-react";
 import type { Feature } from "@/lib/types";
 import { formatMoney } from "@/lib/types";
 import { fmt, type Dict, type LocaleInfo } from "@/lib/i18n";
 
-export function PledgeModal({ feature, loc, t, onClose }: { feature: Feature; loc: LocaleInfo; t: Dict; onClose: () => void }) {
+export function PledgeModal({ feature, loc, t, onClose, onPledged }: { feature: Feature; loc: LocaleInfo; t: Dict; onClose: () => void; onPledged: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Card saved by an earlier Checkout → this pledge is one click.
+  const [card, setCard] = useState<{ brand: string; last4: string } | null>(null);
+  const [useSaved, setUseSaved] = useState(true);
+  useEffect(() => {
+    fetch("/api/card", { cache: "no-store" }).then((r) => r.json()).then((d) => setCard(d.card ?? null)).catch(() => {});
+  }, []);
   const deadline = new Date(feature.expires_at).toLocaleDateString(loc.tag, { month: "short", day: "numeric", year: "numeric" });
   const price = formatMoney(loc.price, loc.currency, loc.tag);
   const zero = formatMoney(0, loc.currency, loc.tag);
@@ -23,9 +29,10 @@ export function PledgeModal({ feature, loc, t, onClose }: { feature: Feature; lo
       const res = await fetch("/api/pledge", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ featureId: feature.id, locale: loc.code }),
+        body: JSON.stringify({ featureId: feature.id, locale: loc.code, useSavedCard: Boolean(card && useSaved) }),
       });
       const data = await res.json();
+      if (res.ok && data.ok) { onPledged(); return; }
       if (!res.ok || !data.url) throw new Error(data.error || "Could not start Checkout");
       window.location.href = data.url;
     } catch (e) {
@@ -88,9 +95,18 @@ export function PledgeModal({ feature, loc, t, onClose }: { feature: Feature; lo
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a66c2] py-3 text-base font-semibold text-white transition hover:bg-[#004182] disabled:opacity-70"
           >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
-            {loading ? t.opening : fmt(t.pledgeBtn, { price })}
+            {loading ? <Loader2 size={18} className="animate-spin" /> : card && useSaved ? <Zap size={16} /> : <Lock size={16} />}
+            {loading ? t.opening : card && useSaved ? `Pledge ${price} · 1 click` : fmt(t.pledgeBtn, { price })}
           </button>
+          {card && (
+            <div className="-mt-1 text-center text-xs text-gray-500">
+              {useSaved ? (
+                <>Using saved <span className="font-semibold capitalize text-gray-700">{card.brand} •••• {card.last4}</span> · <button onClick={() => setUseSaved(false)} className="underline hover:text-gray-700">use a different card</button></>
+              ) : (
+                <button onClick={() => setUseSaved(true)} className="underline hover:text-gray-700">use saved {card.brand} •••• {card.last4}</button>
+              )}
+            </div>
+          )}
           <p className="text-center text-xs text-gray-400">{t.testNote}</p>
         </div>
       </div>

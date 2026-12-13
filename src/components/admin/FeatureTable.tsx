@@ -130,7 +130,7 @@ function FeatureRow({
   const isHero = feature.id === "ai_slop_filter";
 
   return (
-    <TableRow className={cn("h-[72px]", isHero && "bg-indigo-500/[0.07] hover:bg-indigo-500/10")}>
+    <TableRow className={cn("h-[72px]", isHero && "bg-sky-300/[0.07] hover:bg-sky-300/10")}>
       <TableCell className="pl-5 font-medium tabular-nums text-muted-foreground">{rank}</TableCell>
       {show("Feature") && (
         <TableCell className="max-w-[320px]">
@@ -217,7 +217,7 @@ function AutopilotAction({ feature }: { feature: Feature }) {
   }
   if (b === "live") return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300"><CheckCircle2 size={14} /> Live</span>;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-300" : "text-indigo-300")}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-300" : "text-sky-300")}>
       {b !== "merged" && <Loader2 size={13} className="animate-spin" />} {BUILD_LABEL[b]}
     </span>
   );

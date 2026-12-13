@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { getFeature, logActivity } from "@/lib/pledges";
+import { getFeature, logActivity, pledgeWithSavedCard } from "@/lib/pledges";
 import { DEMO_USER_ID, formatMoney } from "@/lib/types";
 import { DICTS, fmt, getLocale } from "@/lib/i18n";
 
@@ -20,6 +20,16 @@ export async function POST(req: Request) {
     // Price + currency come from the server-side locale table, never from the client.
     const loc = getLocale(body.locale);
     if (!featureId) return NextResponse.json({ error: "featureId is required" }, { status: 400 });
+
+    // One click: the first Checkout saved a card, so skip Checkout and pledge with it.
+    if (body.useSavedCard) {
+      try {
+        const pledge = await pledgeWithSavedCard(featureId, demoUserId, loc.code);
+        return NextResponse.json({ ok: true, pledge });
+      } catch (e) {
+        return NextResponse.json({ error: (e as Error).message }, { status: 409 });
+      }
+    }
 
     const feature = await getFeature(featureId);
     if (!feature) return NextResponse.json({ error: "Unknown feature" }, { status: 404 });
