@@ -219,6 +219,7 @@ export async function markPledgeFailed(
     });
     const link = await stripe.paymentLinks.create({
       line_items: [{ price: price.id, quantity: 1 }],
+      billing_address_collection: "required", // Stripe India: export charges need name + address
       metadata: { pledgeId: pledge.id, featureId: pledge.feature_id },
       // The recovered payment fires payment_intent.succeeded with these metadata → same unlock path.
       payment_intent_data: { metadata: { pledgeId: pledge.id, featureId: pledge.feature_id, feature_id: pledge.feature_id, recovery: "true" } },
