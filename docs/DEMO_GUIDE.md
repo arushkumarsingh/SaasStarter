@@ -21,14 +21,16 @@ Extra proof if asked or if time allows:
 - **Declined card:** pledge with `4000 0000 0000 0341`, then Ship. The feature stays locked and a Payment Link appears.
 - Reset Demo again before walking off.
 
-## Bonus: Autopilot (threshold build)
+## Autopilot (the hero moment): AI-Slop Filter builds itself
 
-Admin shows an **Autopilot** card for "Dark Mode for the Feed", sitting at $2,495 of $2,500.
+The feature sits at $4,195 of a $4,200 threshold. One pledge triggers the agent.
 
-1. On `/app`, click **Dark Mode: Pre-order ($5)**, pay with 4242 4242 4242 4242. Total hits $2,500.
-2. Admin animates: Sandbox spawned, Agent implements, Tests pass, PR opened, PR merged (about 20 s).
-3. Say: "A sandbox spawns, an agent builds it, tests it and opens a PR." (The sandbox is narrated; the PR is real when `GITHUB_TOKEN` is set.)
-4. Click **Go Live**. The feed switches to the dark v2 theme live, and pledgers are charged.
-5. **Reset demo** to run it again.
+1. On `/app`, open **Features** (top right) and click **Pre-order ($5)** on the AI-Slop Filter. First time: Stripe Checkout (4242 card). Next times: **Pledge $5 · 1 click** with the saved card.
+2. Admin: the Autopilot card animates Sandbox spawned, Agent implements, Tests pass, PR opened, PR merged (about 20 s).
+3. Say: "At the threshold, a sandbox spawns, an agent builds it, tests it and opens a PR." (The sandbox is narrated; the PR is real when `GITHUB_TOKEN` is set.)
+4. Click **Go Live**. Pledgers are charged, the filter unlocks in the app live, and the em-dash-stuffed slop posts can be hidden with the switch in **Features**.
+5. **Reset demo** to run it again. The saved card is kept, so the second run is one click.
 
-Setup for real PRs: add `GITHUB_TOKEN` (fine-grained PAT with Contents + Pull requests read/write on the repo) to Vercel production env. Without it the PR number is simulated.
+Also in the **Features** menu: upvote any feature (free signal) and pre-order it. The moon button (top right) switches Dark Mode once that feature ships.
+
+Real PRs: add `GITHUB_TOKEN` (fine-grained PAT with Contents + Pull requests read/write on the repo) to Vercel production env. Without it the PR number is simulated.

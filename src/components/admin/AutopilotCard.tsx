@@ -34,8 +34,8 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
           <p className="mt-0.5 text-sm text-muted-foreground">
             {idle && `At ${formatUsd(threshold)} committed, an agent spawns a sandbox, builds it, tests it and opens a PR.`}
             {!idle && !merged && !live && "Threshold reached. The agent is working in an isolated sandbox."}
-            {merged && "The agent's PR is merged. Go live to show v2 to users and charge pledgers."}
-            {live && "Live. Users now see v2 and pledgers were charged."}
+            {merged && "The agent's PR is merged. Go live to release it in the app and charge pledgers."}
+            {live && "Live in the app. Pledgers were charged and unlocked."}
           </p>
         </div>
 
