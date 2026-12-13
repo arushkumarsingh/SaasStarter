@@ -156,6 +156,8 @@ function FeatureRow({
   const paid = pledges.filter((p) => p.status === "charged").length;
   const failed = pledges.filter((p) => p.status === "failed").length;
   const isHero = feature.id === "ai_slop_filter";
+  const active = pledges.filter((p) => p.status !== "expired");
+  const currencies = [...new Set(active.map((p) => p.currency.toUpperCase()))];
 
   return (
     <div
@@ -183,6 +185,9 @@ function FeatureRow({
             </span>
           )}
           {live > 0 && <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-amber-200">{live} card{live > 1 ? "s" : ""} saved, $0 charged</span>}
+          {active.length > 0 && currencies.some((c) => c !== "USD") && (
+            <span className="rounded bg-sky-400/10 px-1.5 py-0.5 text-sky-300">🌍 cross-border: {currencies.join(", ")}</span>
+          )}
           {paid > 0 && <span className="rounded bg-emerald-400/10 px-1.5 py-0.5 text-emerald-300">{paid} charged off-session</span>}
           {failed > 0 && <span className="rounded bg-red-400/10 px-1.5 py-0.5 text-red-300">{failed} declined: Payment Link sent</span>}
         </div>

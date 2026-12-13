@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { getFeature, logActivity } from "@/lib/pledges";
-import { DEMO_USER_ID, formatUsd } from "@/lib/types";
+import { DEMO_USER_ID, formatMoney } from "@/lib/types";
+import { DICTS, fmt, getLocale } from "@/lib/i18n";
 
 
 // In dev, trust the actual origin (port 3000 may be taken); in prod use the configured public URL.
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const featureId: string | undefined = body.featureId;
     const demoUserId: string = body.demoUserId || DEMO_USER_ID;
+    // Price + currency come from the server-side locale table, never from the client.
+    const loc = getLocale(body.locale);
     if (!featureId) return NextResponse.json({ error: "featureId is required" }, { status: 400 });
 
     const feature = await getFeature(featureId);
@@ -26,17 +29,19 @@ export async function POST(req: Request) {
 
     const customer = await stripe.customers.create({
       name: "Arush Kumar Singh (demo)",
-      metadata: { demoUserId },
+      preferred_locales: [loc.stripeLocale],
+      metadata: { demoUserId, locale: loc.code },
     });
 
     const base = appUrl(req);
-    const deadline = new Date(feature.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const deadline = new Date(feature.expires_at).toLocaleDateString(loc.tag, { month: "short", day: "numeric", year: "numeric" });
     const session = await stripe.checkout.sessions.create({
       mode: "setup",
-      currency: "usd",
+      currency: loc.currency,
+      locale: loc.stripeLocale as "en",
       customer: customer.id,
       allowed_payment_method_types: ["card"], // (renamed from payment_method_types in stripe-node v23)
-      metadata: { featureId, demoUserId },
+      metadata: { featureId, demoUserId, locale: loc.code, currency: loc.currency, chargeAmount: String(loc.price) },
       // Stripe India accounts require the buyer's name + address on export (cross-border) charges,
       // so collect it here and copy it onto the Customer for the later off-session PaymentIntent.
       billing_address_collection: "required",
@@ -47,14 +52,14 @@ export async function POST(req: Request) {
       },
       custom_text: {
         submit: {
-          message: `$0.00 today. You'll be charged ${formatUsd(feature.pledge_price_cents)} only if "${feature.title}" ships by ${deadline}. Otherwise the pledge expires and your card is removed.`,
+          message: fmt(DICTS[loc.code].checkoutMsg, { zero: formatMoney(0, loc.currency, loc.tag), price: formatMoney(loc.price, loc.currency, loc.tag), title: feature.title, date: deadline }),
         },
       },
       success_url: `${base}/?pledge_success=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/?pledge_canceled=1`,
     });
 
-    await logActivity("info", `Checkout Session (setup mode) opened for "${feature.title}" — customer ${customer.id}`, featureId);
+    await logActivity("info", `Checkout Session (setup mode, ${loc.currency.toUpperCase()}, ${loc.country}) opened for "${feature.title}" — customer ${customer.id}`, featureId);
     return NextResponse.json({ url: session.url });
   } catch (e) {
     console.error("/api/pledge", e);

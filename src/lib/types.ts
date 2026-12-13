@@ -23,6 +23,9 @@ export interface Pledge {
   stripe_payment_intent_id: string | null;
   recovery_url: string | null;
   amount_cents: number;
+  currency: string;
+  charge_amount: number | null;
+  locale: string;
   status: PledgeStatus;
   created_at: string;
 }
@@ -39,3 +42,17 @@ export const DEMO_USER_ID = "demo_user_1";
 
 export const formatUsd = (cents: number) =>
   `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/** Formats an amount in a currency's minor units (handles zero-decimal currencies like JPY/KRW). */
+export function formatMoney(minor: number, currency: string, tag = "en-US") {
+  const cur = currency.toUpperCase();
+  const nf = new Intl.NumberFormat(tag, { style: "currency", currency: cur });
+  const digits = nf.resolvedOptions().maximumFractionDigits ?? 2;
+  const value = minor / 10 ** digits;
+  return new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency: cur,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}

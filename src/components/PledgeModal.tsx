@@ -3,13 +3,18 @@
 import { useState } from "react";
 import { CalendarClock, CreditCard, Loader2, Lock, ShieldCheck, X } from "lucide-react";
 import type { Feature } from "@/lib/types";
-import { formatUsd } from "@/lib/types";
+import { formatMoney } from "@/lib/types";
+import { fmt, type Dict, type LocaleInfo } from "@/lib/i18n";
 
-export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: () => void }) {
+export function PledgeModal({ feature, loc, t, onClose }: { feature: Feature; loc: LocaleInfo; t: Dict; onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const deadline = new Date(feature.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const price = formatUsd(feature.pledge_price_cents);
+  const deadline = new Date(feature.expires_at).toLocaleDateString(loc.tag, { month: "short", day: "numeric", year: "numeric" });
+  const price = formatMoney(loc.price, loc.currency, loc.tag);
+  const zero = formatMoney(0, loc.currency, loc.tag);
+  const isTranslator = feature.id === "bs_translator";
+  const title = feature.id === "ai_slop_filter" ? t.filterTitle : isTranslator ? t.translatorTitle : feature.title;
+  const desc = feature.id === "ai_slop_filter" ? t.filterDesc : isTranslator ? t.translatorDesc : feature.description;
 
   async function pledge() {
     setLoading(true);
@@ -18,7 +23,7 @@ export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: (
       const res = await fetch("/api/pledge", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ featureId: feature.id }),
+        body: JSON.stringify({ featureId: feature.id, locale: loc.code }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || "Could not start Checkout");
@@ -43,20 +48,20 @@ export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: (
             <X size={18} />
           </button>
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium">
-            <Lock size={12} /> SaasStarter pre-order
+            <Lock size={12} /> {t.modalBadge}
           </div>
-          <h2 id="pledge-title" className="text-xl font-semibold leading-snug">{feature.title}</h2>
-          <p className="mt-1 text-sm text-white/85">{feature.description}</p>
+          <h2 id="pledge-title" className="text-xl font-semibold leading-snug">{title}</h2>
+          <p className="mt-1 text-sm text-white/85">{desc}</p>
         </div>
 
         <div className="space-y-4 px-6 py-5">
           <div className="flex items-end justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wide text-gray-500">Charged today</div>
-              <div className="text-3xl font-bold text-gray-900">$0.00</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500">{t.chargedToday}</div>
+              <div className="text-3xl font-bold text-gray-900">{zero}</div>
             </div>
             <div className="text-right">
-              <div className="text-xs uppercase tracking-wide text-gray-500">Only if it ships</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500">{t.onlyIfShips}</div>
               <div className="text-xl font-semibold text-gray-900">{price}</div>
             </div>
           </div>
@@ -64,17 +69,15 @@ export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: (
           <ul className="space-y-2.5 text-sm text-gray-700">
             <li className="flex gap-2.5">
               <CreditCard size={18} className="mt-0.5 shrink-0 text-[#0a66c2]" />
-              <span>Stripe saves your card in <b>Setup Mode</b>. Nothing is charged now.</span>
+              <span>{t.b1}</span>
             </li>
             <li className="flex gap-2.5">
               <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-600" />
-              <span>You&apos;re charged {price} automatically the moment the team ships it, and it unlocks right away.</span>
+              <span>{fmt(t.b2, { price })}</span>
             </li>
             <li className="flex gap-2.5">
               <CalendarClock size={18} className="mt-0.5 shrink-0 text-amber-600" />
-              <span>
-                <b>Auto-expires {deadline}.</b> If it doesn&apos;t ship within 30 days, the pledge is cancelled and your card is removed. You&apos;re never charged.
-              </span>
+              <span>{fmt(t.b3, { date: deadline })}</span>
             </li>
           </ul>
 
@@ -86,9 +89,9 @@ export function PledgeModal({ feature, onClose }: { feature: Feature; onClose: (
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a66c2] py-3 text-base font-semibold text-white transition hover:bg-[#004182] disabled:opacity-70"
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
-            {loading ? "Opening Stripe Checkout…" : `Pledge ${price} via Stripe`}
+            {loading ? t.opening : fmt(t.pledgeBtn, { price })}
           </button>
-          <p className="text-center text-xs text-gray-400">Test mode: use card 4242 4242 4242 4242, any future date, any CVC.</p>
+          <p className="text-center text-xs text-gray-400">{t.testNote}</p>
         </div>
       </div>
     </div>

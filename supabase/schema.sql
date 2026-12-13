@@ -24,7 +24,10 @@ create table pledges (
   stripe_payment_method_id text,
   stripe_payment_intent_id text,
   recovery_url text,                                -- Payment Link generated when an off-session charge fails
-  amount_cents int not null default 500,
+  amount_cents int not null default 500,          -- USD-equivalent, used for the PM's committed-revenue totals
+  currency text not null default 'usd',           -- currency the buyer is actually charged in (cross-border)
+  charge_amount int,                              -- amount in that currency's minor units (null = amount_cents)
+  locale text not null default 'en',
   status text not null default 'pledged', -- 'pledged' | 'charged' | 'failed' | 'expired'
   created_at timestamptz default now()
 );

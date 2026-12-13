@@ -3,7 +3,8 @@ import type Stripe from "stripe";
 import { stripe, webhooksEnabled } from "./stripe";
 import { supabaseAdmin } from "./supabase-admin";
 import { SEED_FEATURES } from "./seed";
-import { DEMO_USER_ID, formatUsd, type Feature, type Pledge } from "./types";
+import { DEMO_USER_ID, formatMoney, formatUsd, type Feature, type Pledge } from "./types";
+import { getLocale } from "./i18n";
 
 /**
  * All pledge state transitions live here so the Stripe webhook, the redirect
@@ -58,7 +59,11 @@ export async function recordPledgeFromSession(
   if (!customerId || !paymentMethodId) throw new Error(`Session ${session.id} missing customer or payment method`);
 
   const feature = await getFeature(featureId);
-  const amount = feature?.pledge_price_cents ?? 500;
+  const amount = feature?.pledge_price_cents ?? 500; // USD-equivalent for the PM's revenue totals
+  // Currency/amount were set server-side from the locale table when the Checkout Session was created.
+  const loc = getLocale(session.metadata?.locale);
+  const currency = session.currency ?? loc.currency;
+  const chargeAmount = Number(session.metadata?.chargeAmount) || loc.price;
 
   const inserted = await supabaseAdmin
     .from("pledges")
@@ -70,6 +75,9 @@ export async function recordPledgeFromSession(
       stripe_setup_intent_id: setupIntentId,
       stripe_payment_method_id: paymentMethodId,
       amount_cents: amount,
+      currency,
+      charge_amount: chargeAmount,
+      locale: loc.code,
       status: "pledged",
     })
     .select("*")
@@ -99,7 +107,7 @@ export async function recordPledgeFromSession(
   );
   await logActivity(
     "pledge",
-    `${demoUserId} pledged ${formatUsd(amount)} to "${feature?.title ?? featureId}" via ${source === "webhook" ? "checkout.session.completed webhook" : "Checkout redirect"}`,
+    `${demoUserId} pledged ${formatMoney(chargeAmount, currency)} (${loc.country}) to "${feature?.title ?? featureId}" via ${source === "webhook" ? "checkout.session.completed webhook" : "Checkout redirect"}`,
     featureId,
   );
 
@@ -142,8 +150,8 @@ export async function chargePledge(pledge: Pledge, recordInline: boolean): Promi
   try {
     const pi = await stripe.paymentIntents.create(
       {
-        amount: pledge.amount_cents,
-        currency: "usd",
+        amount: pledge.charge_amount ?? pledge.amount_cents,
+        currency: pledge.currency || "usd", // cross-border: charged in the buyer's own currency
         customer: pledge.stripe_customer_id,
         payment_method: pledge.stripe_payment_method_id!,
         off_session: true,
@@ -154,7 +162,7 @@ export async function chargePledge(pledge: Pledge, recordInline: boolean): Promi
       { idempotencyKey: `saasstarter-charge-${pledge.id}` },
     );
     await supabaseAdmin.from("pledges").update({ stripe_payment_intent_id: pi.id }).eq("id", pledge.id);
-    await logActivity("info", `Off-session PaymentIntent ${short(pi.id)} created (${formatUsd(pi.amount)}) — status: ${pi.status}`, pledge.feature_id);
+    await logActivity("info", `Off-session PaymentIntent ${short(pi.id)} created (${formatMoney(pi.amount, pi.currency)}) — status: ${pi.status}`, pledge.feature_id);
     if (pi.status === "succeeded") {
       if (recordInline) await markPledgeCharged(pi, "inline");
       return { status: "succeeded", paymentIntentId: pi.id };
@@ -187,7 +195,7 @@ export async function markPledgeCharged(pi: Stripe.PaymentIntent, source: "webho
   const pledge = data[0] as Pledge;
   await logActivity(
     "charge",
-    `✅ ${source === "webhook" ? "Webhook payment_intent.succeeded" : "PaymentIntent succeeded"} ${short(pi.id)} (${formatUsd(pi.amount)}) → unlocked "${pledge.feature_id}" for ${pledge.demo_user_id}`,
+    `✅ ${source === "webhook" ? "Webhook payment_intent.succeeded" : "PaymentIntent succeeded"} ${short(pi.id)} (${formatMoney(pi.amount, pi.currency)}) → unlocked "${pledge.feature_id}" for ${pledge.demo_user_id}`,
     pledge.feature_id,
   );
   return true;
@@ -213,8 +221,8 @@ export async function markPledgeFailed(
   let recoveryUrl: string | null = null;
   try {
     const price = await stripe.prices.create({
-      currency: "usd",
-      unit_amount: pledge.amount_cents,
+      currency: pledge.currency || "usd",
+      unit_amount: pledge.charge_amount ?? pledge.amount_cents,
       product_data: { name: `Unlock: ${feature?.title ?? pledge.feature_id}` },
     });
     const link = await stripe.paymentLinks.create({
