@@ -60,22 +60,12 @@ const POSTS: Post[] = [
 
 // Fresh, human posts that replace the slop once the AI-Slop Filter goes live.
 const FRESH_POSTS: Post[] = [
-  {
-    id: "n1", author: "Priya Nair", headline: "Senior Product Designer · Onboarding & activation · Pune", initials: "PN", color: "bg-teal-600",
-    time: "1h", degree: "2nd", isAiSlop: false, reactions: 418, comments: 37, reposts: 22,
-    body: "We shipped our onboarding rewrite today.\n\nActivation went from 31% to 44% over two weeks. We deleted 4 of the 7 steps and nobody has asked for them back.\n\nWrite-up with the funnel charts is in the comments.",
-  },
-  {
-    id: "n2", author: "Arjun Mehta", headline: "Backend Engineer · Payments infrastructure · Bengaluru", initials: "AM", color: "bg-indigo-600",
-    time: "3h", degree: "1st", isAiSlop: false, reactions: 892, comments: 64, reposts: 51,
-    body: "Our postmortem for last Tuesday's outage is public.\n\nRoot cause: a missing index on a table that grew 10x in a quarter. Timeline, fix and the three alerts we added are all in the doc.",
-    attachment: { title: "status.example.dev/postmortems/2026-12-08", subtitle: "Postmortem: elevated checkout latency" },
-  },
-  {
-    id: "n3", author: "Sofia Alvarez", headline: "Head of Support · Remote-first SaaS · Madrid", initials: "SA", color: "bg-amber-600",
-    time: "6h", degree: "2nd", isAiSlop: false, reactions: 1205, comments: 88, reposts: 140,
-    body: "We're hiring a Support Engineer.\n\nSalary range is in the listing, there is no take-home, and you'll hear from us within a week either way.\n\nIf you like debugging with customers more than ticket counts, this one's for you.",
-  },
+  { id: "n1", author: "Priya Nair", headline: "Senior Product Designer · Pune", initials: "PN", color: "bg-teal-600", time: "1h", degree: "2nd", isAiSlop: false, reactions: 418, comments: 37, reposts: 22,
+    body: "Shipped our onboarding rewrite today.\nActivation went from 31% to 44%." },
+  { id: "n2", author: "Arjun Mehta", headline: "Backend Engineer · Bengaluru", initials: "AM", color: "bg-indigo-600", time: "3h", degree: "1st", isAiSlop: false, reactions: 892, comments: 64, reposts: 51,
+    body: "Postmortem for Tuesday's outage is public.\nRoot cause: a missing index. Fixed." },
+  { id: "n3", author: "Sofia Alvarez", headline: "Head of Support · Madrid", initials: "SA", color: "bg-amber-600", time: "6h", degree: "2nd", isAiSlop: false, reactions: 1205, comments: 88, reposts: 140,
+    body: "We're hiring a Support Engineer.\nSalary range posted, no take-home." },
 ];
 
 const MESSAGES = [
@@ -306,7 +296,7 @@ export default function FeedPage() {
             </div>
           ))}
 
-          {POSTS.map((post) => {
+          {POSTS.filter((post) => !(slopLive && post.isAiSlop)).map((post) => {
             const hidden = effectiveFilterOn && post.isAiSlop;
             return (
               <div
