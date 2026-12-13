@@ -1,6 +1,8 @@
 "use client";
 
-import { Bot, Box, Check, FlaskConical, GitMerge, GitPullRequest, Loader2, Rocket, Target } from "lucide-react";
+import { Bot, Box, Check, FlaskConical, GitMerge, GitPullRequest, Rocket, Target } from "lucide-react";
+import { MiniOrb } from "@/components/MiniOrb";
+import { OrbLoader } from "@/components/ui/orb-loader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatUsd, type BuildStatus, type Feature } from "@/lib/types";
@@ -28,7 +30,10 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
   return (
     <Card className={cn("gap-5 rounded-xl p-5 shadow-sm", !idle && !live && "border-sky-400/40", merged && "border-emerald-400/50")}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
+        {!idle && !merged && !live && (
+          <span className="flex size-[96px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#050410]"><OrbLoader size={96} label="Agent working" /></span>
+        )}
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-sky-700"><Target size={13} /> Autopilot</div>
           <h2 className="mt-1 truncate text-lg font-semibold">{feature.title}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -41,7 +46,7 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
 
         {merged && (
           <Button onClick={onGoLive} disabled={busy} size="lg" className="bg-emerald-400 text-slate-950 shadow-[0_0_30px_-4px_rgba(52,211,153,0.7)] hover:bg-emerald-300">
-            {busy ? <Loader2 size={16} className="animate-spin" /> : <Rocket size={16} />} Go Live
+            {busy ? <MiniOrb size={20} /> : <Rocket size={16} />} Go Live
           </Button>
         )}
         {live && <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-sm font-semibold text-emerald-700"><Check size={14} /> Live</span>}
@@ -71,7 +76,7 @@ export function AutopilotCard({ feature, busy, onGoLive }: { feature: Feature; b
                     <span className={cn("flex size-8 items-center justify-center rounded-md", done ? "bg-emerald-400/20 text-emerald-700" : active ? "bg-sky-400/20 text-sky-700" : "bg-muted text-muted-foreground")}>
                       {done ? <Check size={16} /> : <Icon size={16} className={active ? "animate-pulse" : ""} />}
                     </span>
-                    {active && <Loader2 size={14} className="animate-spin text-sky-700" />}
+                    {active && <MiniOrb size={30} label={s.label} />}
                   </div>
                   <div className="mt-2 text-sm font-medium">{s.label}</div>
                   <div className="text-[11px] text-muted-foreground">{s.sub}</div>

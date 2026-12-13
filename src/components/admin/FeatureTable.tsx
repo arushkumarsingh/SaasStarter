@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MiniOrb } from "@/components/MiniOrb";
 import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
 import { useNow } from "@/hooks/useNow";
 import { getLocale } from "@/lib/i18n";
@@ -218,7 +219,7 @@ function AutopilotAction({ feature }: { feature: Feature }) {
   if (b === "live") return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><CheckCircle2 size={14} /> Live</span>;
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-700" : "text-sky-700")}>
-      {b !== "merged" && <Loader2 size={13} className="animate-spin" />} {BUILD_LABEL[b]}
+      {b !== "merged" && <MiniOrb size={22} />} {BUILD_LABEL[b]}
     </span>
   );
 }

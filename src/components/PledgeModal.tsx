@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarClock, CreditCard, Loader2, Lock, ShieldCheck, X, Zap } from "lucide-react";
+import { CalendarClock, CreditCard, Lock, ShieldCheck, X, Zap } from "lucide-react";
+import { MiniOrb } from "@/components/MiniOrb";
 import type { Feature } from "@/lib/types";
 import { formatMoney } from "@/lib/types";
 import { fmt, type Dict, type LocaleInfo } from "@/lib/i18n";
@@ -95,7 +96,7 @@ export function PledgeModal({ feature, loc, t, onClose, onPledged }: { feature: 
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a66c2] py-3 text-base font-semibold text-white transition hover:bg-[#004182] disabled:opacity-70"
           >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : card && useSaved ? <Zap size={16} /> : <Lock size={16} />}
+            {loading ? <MiniOrb size={24} /> : card && useSaved ? <Zap size={16} /> : <Lock size={16} />}
             {loading ? t.opening : card && useSaved ? `Pledge ${price} · 1 click` : fmt(t.pledgeBtn, { price })}
           </button>
           {card && (

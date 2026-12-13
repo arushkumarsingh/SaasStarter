@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronDown, Hourglass, Loader2, Lock, Moon, Sparkles, ThumbsUp, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronDown, Hourglass, Lock, Moon, Sparkles, ThumbsUp, TriangleAlert } from "lucide-react";
+import { MiniOrb } from "@/components/MiniOrb";
 import type { Feature, Pledge } from "@/lib/types";
 import { formatMoney } from "@/lib/types";
 import { fmt, type Dict, type LocaleInfo } from "@/lib/i18n";
@@ -62,7 +63,7 @@ export function FeaturesMenu({
       const building = f.build_status !== "idle";
       return (
         <span className={`${chip} bg-amber-50 text-amber-800 ring-1 ring-amber-200`}>
-          {building ? <Loader2 size={13} className="animate-spin" /> : <Hourglass size={13} className="animate-pulse" />}
+          {building ? <MiniOrb size={18} /> : <Hourglass size={13} className="animate-pulse" />}
           {building ? BUILD_LABEL[f.build_status] : `Pledged (${formatMoney(p.charge_amount ?? p.amount_cents, p.currency, loc.tag)})`}
         </span>
       );

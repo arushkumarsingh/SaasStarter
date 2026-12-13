@@ -10,11 +10,11 @@ import type { BuildStatus } from "./types";
  */
 
 export const STAGES: { status: BuildStatus; pauseMs: number }[] = [
-  { status: "spawning", pauseMs: 3500 },
+  { status: "spawning", pauseMs: 5000 },
   { status: "coding", pauseMs: 5000 },
-  { status: "testing", pauseMs: 3500 },
-  { status: "pr_open", pauseMs: 3500 },
-  { status: "merged", pauseMs: 0 },
+  { status: "testing", pauseMs: 5000 },
+  { status: "pr_open", pauseMs: 5000 },
+  { status: "merged", pauseMs: 5000 },
 ];
 
 const IMPLEMENTATION: Record<string, string> = {
