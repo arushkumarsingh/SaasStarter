@@ -1,6 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
-import { stripe } from "./stripe";
+import { stripe, webhooksEnabled } from "./stripe";
 import { supabaseAdmin } from "./supabase-admin";
 import { SEED_FEATURES } from "./seed";
 import { DEMO_USER_ID, formatUsd, type Feature, type Pledge } from "./types";
@@ -165,7 +165,8 @@ export async function chargePledge(pledge: Pledge, recordInline: boolean): Promi
     const pi = e.raw?.payment_intent ?? (e as unknown as { payment_intent?: Stripe.PaymentIntent }).payment_intent;
     const reason = e.message || "Card declined";
     if (e.type === "StripeCardError" || pi) {
-      if (recordInline || !pi) await markPledgeFailed(pledge.id, pi?.id ?? null, reason, "inline");
+      // Failures are always recorded right away (idempotent with the payment_failed webhook).
+      await markPledgeFailed(pledge.id, pi?.id ?? null, reason, "inline");
       return { status: "failed", paymentIntentId: pi?.id ?? null, reason };
     }
     throw err; // network / config errors: let Inngest retry the step
@@ -240,13 +241,30 @@ export async function markPledgeFailed(
   return recoveryUrl;
 }
 
+/**
+ * Safety net: the payment_intent.succeeded webhook normally unlocks within ~1s. If it
+ * hasn't arrived (webhook misconfigured / forwarding down), re-read the PaymentIntent
+ * from Stripe and unlock from the server. No-op if the webhook already did it.
+ */
+export async function ensureChargeRecorded(paymentIntentId: string) {
+  const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
+  if (pi.status !== "succeeded") return false;
+  return markPledgeCharged(pi, "inline");
+}
+
 /** Runs the whole ship workflow in-process (used when Inngest is not reachable). */
 export async function shipFeatureInline(featureId: string) {
   await markFeatureShipped(featureId);
   const pledges = await fetchPendingPledges(featureId);
+  const recordInline = !webhooksEnabled();
   const results = [];
-  for (const p of pledges) results.push(await chargePledge(p, true));
+  for (const p of pledges) results.push(await chargePledge(p, recordInline));
   if (!pledges.length) await logActivity("info", `No pending pledges to charge for "${featureId}"`, featureId);
+  const succeeded = results.filter((r) => r.status === "succeeded");
+  if (!recordInline && succeeded.length) {
+    await new Promise((r) => setTimeout(r, 4000));
+    for (const r of succeeded) await ensureChargeRecorded(r.paymentIntentId!);
+  }
   return results;
 }
 

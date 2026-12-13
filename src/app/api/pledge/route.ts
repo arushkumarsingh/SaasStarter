@@ -37,6 +37,10 @@ export async function POST(req: Request) {
       customer: customer.id,
       allowed_payment_method_types: ["card"], // (renamed from payment_method_types in stripe-node v23)
       metadata: { featureId, demoUserId },
+      // Stripe India accounts require the buyer's name + address on export (cross-border) charges,
+      // so collect it here and copy it onto the Customer for the later off-session PaymentIntent.
+      billing_address_collection: "required",
+      customer_update: { address: "auto", name: "auto" },
       setup_intent_data: {
         metadata: { featureId, demoUserId },
         description: `Pre-order: ${feature.title}`,

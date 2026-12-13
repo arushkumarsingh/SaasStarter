@@ -8,4 +8,4 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 // When a webhook secret is configured, Stripe webhooks are the source of truth for
 // "charged" state. Without one (e.g. no `stripe listen`), the server records results inline.
-export const webhooksEnabled = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
+export const webhooksEnabled = () => Boolean(process.env.STRIPE_WEBHOOK_SECRET);
