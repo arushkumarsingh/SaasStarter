@@ -41,8 +41,8 @@ export default function Landing() {
             <a href={REPO} target="_blank" rel="noreferrer" className="hover:text-slate-950">GitHub</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <Link href="/admin" className="rounded-full border border-slate-900/20 bg-white/50 px-4 py-2 text-sm font-semibold text-slate-900 backdrop-blur transition hover:bg-white">Admin</Link>
-            <Link href="/app" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-black">App</Link>
+            <Link href="/admin" target="_blank" rel="noopener" className="rounded-full border border-slate-900/20 bg-white/50 px-4 py-2 text-sm font-semibold text-slate-900 backdrop-blur transition hover:bg-white">Admin</Link>
+            <Link href="/app" target="_blank" rel="noopener" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-black">App</Link>
           </div>
         </header>
 
@@ -58,10 +58,10 @@ export default function Landing() {
               Upvotes are free, so they lie. SaasStarter turns your roadmap into pre-orders: users pledge with a saved card, $0 today, and are charged automatically the moment you ship.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/app" className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-base font-semibold text-white shadow-xl shadow-slate-900/25 transition hover:bg-black">
+              <Link href="/app" target="_blank" rel="noopener" className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-base font-semibold text-white shadow-xl shadow-slate-900/25 transition hover:bg-black">
                 Open the app <ArrowRight size={18} className="transition group-hover:translate-x-0.5" />
               </Link>
-              <Link href="/admin" className="inline-flex items-center gap-2 rounded-full border border-slate-900/20 bg-white/60 px-6 py-3.5 text-base font-semibold text-slate-900 backdrop-blur transition hover:bg-white">
+              <Link href="/admin" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-slate-900/20 bg-white/60 px-6 py-3.5 text-base font-semibold text-slate-900 backdrop-blur transition hover:bg-white">
                 PM dashboard
               </Link>
             </div>
@@ -114,8 +114,8 @@ export default function Landing() {
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-slate-900 transition hover:bg-sky-100">Open the app <ArrowRight size={18} /></Link>
-            <Link href="/admin" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10">Open admin</Link>
+            <Link href="/app" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-slate-900 transition hover:bg-sky-100">Open the app <ArrowRight size={18} /></Link>
+            <Link href="/admin" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10">Open admin</Link>
           </div>
         </div>
 
@@ -134,8 +134,8 @@ export default function Landing() {
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-white/60">
             <Link href="/" className="flex items-center gap-2 text-white"><Mark className="h-5 w-5" /><span className="font-display text-xl leading-none">SaasStarter</span></Link>
             <nav className="flex items-center gap-6">
-              <Link href="/app" className="hover:text-white">App</Link>
-              <Link href="/admin" className="hover:text-white">Admin</Link>
+              <Link href="/app" target="_blank" rel="noopener" className="hover:text-white">App</Link>
+              <Link href="/admin" target="_blank" rel="noopener" className="hover:text-white">Admin</Link>
               <a href={REPO} target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a>
             </nav>
             <div className="ml-auto text-xs">Built for Stripe Make it Count · Test mode · © 2026 SaasStarter</div>
