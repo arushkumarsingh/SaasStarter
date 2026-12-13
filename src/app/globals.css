@@ -39,3 +39,12 @@ body {
   100% { transform: scale(1); }
 }
 .pop { animation: pop 0.45s ease-out; }
+
+/* Landing page */
+.font-display { font-family: "Instrument Serif", "Newsreader", "Iowan Old Style", Palatino, Georgia, serif; }
+@keyframes drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.drift { animation: drift 7s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+.twinkle { animation: twinkle 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .drift, .twinkle, .pop, .slide-in { animation: none; } }
+html { scroll-behavior: smooth; }

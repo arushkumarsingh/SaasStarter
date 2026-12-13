@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowDownWideNarrow, CalendarClock, CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, Rocket, ThumbsUp, Users, Zap,
@@ -59,7 +60,8 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="ml-auto flex rounded-lg bg-white/5 p-1 text-sm ring-1 ring-white/10" role="tablist">
+          <div className="ml-auto flex items-center gap-2 text-sm"><Link href="/" className="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Home</Link><Link href="/app" className="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">App</Link></div>
+          <div className="flex rounded-lg bg-white/5 p-1 text-sm ring-1 ring-white/10" role="tablist">
             <button
               onClick={() => setSort("upvotes")}
               className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${sort === "upvotes" ? "bg-white text-slate-900" : "text-slate-300 hover:text-white"}`}

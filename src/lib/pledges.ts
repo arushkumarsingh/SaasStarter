@@ -233,7 +233,7 @@ export async function markPledgeFailed(
       payment_intent_data: { metadata: { pledgeId: pledge.id, featureId: pledge.feature_id, feature_id: pledge.feature_id, recovery: "true" } },
       after_completion: {
         type: "redirect",
-        redirect: { url: `${process.env.NEXT_PUBLIC_APP_URL}/?recovered=1` },
+        redirect: { url: `${process.env.NEXT_PUBLIC_APP_URL}/app?recovered=1` },
       },
     });
     recoveryUrl = link.url;

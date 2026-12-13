@@ -55,8 +55,8 @@ export async function POST(req: Request) {
           message: fmt(DICTS[loc.code].checkoutMsg, { zero: formatMoney(0, loc.currency, loc.tag), price: formatMoney(loc.price, loc.currency, loc.tag), title: feature.title, date: deadline }),
         },
       },
-      success_url: `${base}/?pledge_success=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/?pledge_canceled=1`,
+      success_url: `${base}/app?pledge_success=1&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/app?pledge_canceled=1`,
     });
 
     await logActivity("info", `Checkout Session (setup mode, ${loc.currency.toUpperCase()}, ${loc.country}) opened for "${feature.title}" — customer ${customer.id}`, featureId);
