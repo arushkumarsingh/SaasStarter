@@ -36,3 +36,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
 }
+
+/** GET /api/ship — reports which ship path will be used (no secrets). */
+export async function GET() {
+  return NextResponse.json({
+    mode: inngestConfigured ? "inngest" : "inline",
+    inngestEventKey: Boolean(process.env.INNGEST_EVENT_KEY),
+    inngestSigningKey: Boolean(process.env.INNGEST_SIGNING_KEY),
+    inngestDev: Boolean(process.env.INNGEST_DEV),
+    webhooks: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
+  });
+}
