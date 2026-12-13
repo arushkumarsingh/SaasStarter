@@ -1,33 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  ArrowDownWideNarrow, CalendarClock, CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, Rocket, ThumbsUp, Users, Zap,
-} from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, ThumbsUp, Users, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FeatureTable, type SortKey } from "@/components/admin/FeatureTable";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
-import { useNow } from "@/hooks/useNow";
-import { formatUsd, type ActivityEntry, type Feature, type Pledge } from "@/lib/types";
-
-type SortKey = "upvotes" | "revenue";
-const ROW_H = 96;
-const ROW_GAP = 10;
+import { formatUsd, type ActivityEntry } from "@/lib/types";
 
 export default function AdminPage() {
   const { features, pledges, activity, loaded, realtime } = useLiveData(["features", "pledges", "activity_log"]);
   const [sort, setSort] = useState<SortKey>("upvotes");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  // Stable alphabetical order for rendering; visual order is applied via translateY so rows glide when re-sorted.
-  const stable = useMemo(() => [...features].sort((a, b) => a.id.localeCompare(b.id)), [features]);
-  const rank = useMemo(() => {
-    const sorted = [...features].sort((a, b) =>
-      sort === "upvotes" ? b.upvotes - a.upvotes : b.committed_cents - a.committed_cents,
-    );
-    return new Map(sorted.map((f, i) => [f.id, i]));
-  }, [features, sort]);
 
   const totalCommitted = features.reduce((s, f) => s + f.committed_cents, 0);
   const totalUpvotes = features.reduce((s, f) => s + f.upvotes, 0);
@@ -49,177 +36,79 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b1020] text-slate-100">
-      <header className="border-b border-white/10 bg-[#0e1430]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
+    <div className="dark min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600"><Zap size={18} /></div>
-            <div>
-              <div className="text-base font-semibold leading-tight">SaasStarter</div>
-              <div className="text-xs text-slate-400">PM Dashboard · Roadmap by real dollars</div>
-            </div>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-indigo-500 text-white"><Zap size={16} /></div>
+            <span className="font-semibold tracking-tight">SaasStarter</span>
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">Admin</span>
           </div>
-
-          <div className="ml-auto flex items-center gap-2 text-sm"><Link href="/" className="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">Home</Link><Link href="/app" className="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-white/5 hover:text-white">App</Link></div>
-          <div className="flex rounded-lg bg-white/5 p-1 text-sm ring-1 ring-white/10" role="tablist">
-            <button
-              onClick={() => setSort("upvotes")}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${sort === "upvotes" ? "bg-white text-slate-900" : "text-slate-300 hover:text-white"}`}
-            >
-              <ThumbsUp size={14} /> Sort by Upvotes
-            </button>
-            <button
-              onClick={() => setSort("revenue")}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${sort === "revenue" ? "bg-emerald-400 text-slate-900" : "text-slate-300 hover:text-white"}`}
-            >
-              <DollarSign size={14} /> Sort by Committed Revenue ($)
-            </button>
-          </div>
+          <nav className="ml-auto flex items-center gap-1 text-sm">
+            <Button variant="ghost" size="sm" asChild><Link href="/">Home</Link></Button>
+            <Button variant="ghost" size="sm" asChild><Link href="/app">App</Link></Button>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="Committed revenue" value={formatUsd(animatedTotal)} accent="text-emerald-300" icon={<DollarSign size={16} />} />
-          <Stat label="Free upvotes" value={totalUpvotes.toLocaleString()} accent="text-slate-300" icon={<ThumbsUp size={16} />} />
-          <Stat label="Live pledgers (this demo)" value={String(pledges.filter((p) => p.status === "pledged").length)} accent="text-amber-300" icon={<Users size={16} />} />
-          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-violet-300" icon={<CheckCircle2 size={16} />} />
+      <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Roadmap by real dollars</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {sort === "upvotes" ? "Ranked by free upvotes: what users say." : "Ranked by committed dollars: what users pay."}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className={`size-1.5 rounded-full ${realtime === "live" ? "bg-emerald-400" : "bg-amber-400"}`} /> Realtime {realtime}
+            </span>
+            <div className="flex rounded-lg border border-border bg-card p-0.5" role="tablist">
+              <Button size="sm" variant={sort === "upvotes" ? "secondary" : "ghost"} onClick={() => setSort("upvotes")}><ThumbsUp size={14} /> Upvotes</Button>
+              <Button size="sm" variant={sort === "revenue" ? "secondary" : "ghost"} onClick={() => setSort("revenue")} className={sort === "revenue" ? "text-emerald-300" : ""}><DollarSign size={14} /> Committed revenue</Button>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-400">
-          <div className="flex items-center gap-1.5"><ArrowDownWideNarrow size={14} /> {sort === "upvotes" ? "Ranked by free upvotes (what users say)" : "Ranked by committed dollars (what users pay)"}</div>
-          <div>Realtime: <span className={realtime === "live" ? "text-emerald-400" : "text-amber-400"}>{realtime}</span></div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Stat label="Committed revenue" value={formatUsd(animatedTotal)} accent="text-emerald-300" icon={<DollarSign size={15} />} />
+          <Stat label="Free upvotes" value={totalUpvotes.toLocaleString()} icon={<ThumbsUp size={15} />} />
+          <Stat label="Live pledgers" value={String(pledges.filter((p) => p.status === "pledged").length)} accent="text-amber-300" icon={<Users size={15} />} />
+          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-violet-300" icon={<CheckCircle2 size={15} />} />
         </div>
 
-        {error && <div className="rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300 ring-1 ring-red-500/30">{error}</div>}
+        {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</div>}
 
-        <div className="relative" style={{ height: loaded ? features.length * (ROW_H + ROW_GAP) : 6 * (ROW_H + ROW_GAP) }}>
-          {!loaded &&
-            Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="absolute inset-x-0 animate-pulse rounded-xl bg-white/5" style={{ top: i * (ROW_H + ROW_GAP), height: ROW_H }} />
-            ))}
-          {stable.map((f) => (
-            <FeatureRow
-              key={f.id}
-              feature={f}
-              index={rank.get(f.id) ?? 0}
-              pledges={pledges.filter((p) => p.feature_id === f.id)}
-              busy={busy === `ship-${f.id}`}
-              onShip={() => call("/api/ship", { featureId: f.id }, `ship-${f.id}`)}
-            />
-          ))}
-        </div>
+        <FeatureTable
+          features={features}
+          pledges={pledges}
+          sort={sort}
+          loaded={loaded}
+          busyKey={busy}
+          onShip={(id) => call("/api/ship", { featureId: id }, `ship-${id}`)}
+        />
 
         <ActivityLog entries={activity} />
+
+        <div className="flex justify-end gap-1 pb-4">
+          <Button variant="ghost" size="sm" className="text-muted-foreground" title="Runs the same 30-day expiry the Inngest sleeper runs on day 30" onClick={() => call("/api/demo/expire", { featureId: "ai_slop_filter" }, "expire")}>
+            {busy === "expire" ? <Loader2 size={13} className="animate-spin" /> : <FastForward size={13} />} Simulate 30-day expiry
+          </Button>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => call("/api/demo/reset", {}, "reset")}>
+            {busy === "reset" ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} />} Reset demo
+          </Button>
+        </div>
       </main>
-
-      <footer className="mx-auto flex max-w-6xl justify-end gap-2 px-6 pb-6">
-        <button
-          onClick={() => call("/api/demo/expire", { featureId: "ai_slop_filter" }, "expire")}
-          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-slate-500 hover:bg-white/5 hover:text-slate-300"
-          title="Runs the same 30-day expiry the Inngest sleeper runs on day 30"
-        >
-          {busy === "expire" ? <Loader2 size={12} className="animate-spin" /> : <FastForward size={12} />} Simulate 30-day expiry
-        </button>
-        <button
-          onClick={() => call("/api/demo/reset", {}, "reset")}
-          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-slate-500 hover:bg-white/5 hover:text-slate-300"
-        >
-          {busy === "reset" ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />} Reset Demo
-        </button>
-      </footer>
     </div>
   );
 }
 
-function Stat({ label, value, accent, icon }: { label: string; value: string; accent: string; icon: React.ReactNode }) {
+function Stat({ label, value, accent = "text-foreground", icon }: { label: string; value: string; accent?: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-white/[0.04] px-4 py-3 ring-1 ring-white/10">
-      <div className="flex items-center gap-1.5 text-xs text-slate-400">{icon} {label}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${accent}`}>{value}</div>
-    </div>
-  );
-}
-
-function FeatureRow({
-  feature, index, pledges, busy, onShip,
-}: {
-  feature: Feature;
-  index: number;
-  pledges: Pledge[];
-  busy: boolean;
-  onShip: () => void;
-}) {
-  const cents = useAnimatedNumber(feature.committed_cents);
-  const now = useNow();
-  const daysLeft = now === null ? 30 : Math.max(0, Math.ceil((new Date(feature.expires_at).getTime() - now) / 86_400_000));
-  const shipped = feature.status === "shipped";
-  const live = pledges.filter((p) => p.status === "pledged").length;
-  const paid = pledges.filter((p) => p.status === "charged").length;
-  const failed = pledges.filter((p) => p.status === "failed").length;
-  const isHero = feature.id === "ai_slop_filter";
-  const active = pledges.filter((p) => p.status !== "expired");
-  const currencies = [...new Set(active.map((p) => p.currency.toUpperCase()))];
-
-  return (
-    <div
-      className={`absolute inset-x-0 flex items-center gap-4 rounded-xl px-5 ring-1 transition-[transform,background-color] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
-        isHero ? "bg-indigo-500/[0.08] ring-indigo-400/30" : "bg-white/[0.03] ring-white/10"
-      }`}
-      style={{ height: ROW_H, transform: `translateY(${index * (ROW_H + ROW_GAP)}px)` }}
-    >
-      <div className="w-7 text-center text-lg font-semibold tabular-nums text-slate-500">#{index + 1}</div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <div className="truncate font-semibold">{feature.title}</div>
-          {shipped ? (
-            <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">SHIPPED</span>
-          ) : (
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-300">OPEN</span>
-          )}
-        </div>
-        <div className="mt-0.5 truncate text-xs text-slate-400">{feature.description}</div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
-          {!shipped && (
-            <span className="inline-flex items-center gap-1 rounded bg-amber-400/10 px-1.5 py-0.5 font-medium text-amber-300">
-              <CalendarClock size={11} /> 30-Day Expiry · {daysLeft}d left
-            </span>
-          )}
-          {live > 0 && <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-amber-200">{live} card{live > 1 ? "s" : ""} saved, $0 charged</span>}
-          {active.length > 0 && currencies.some((c) => c !== "USD") && (
-            <span className="rounded bg-sky-400/10 px-1.5 py-0.5 text-sky-300">🌍 cross-border: {currencies.join(", ")}</span>
-          )}
-          {paid > 0 && <span className="rounded bg-emerald-400/10 px-1.5 py-0.5 text-emerald-300">{paid} charged off-session</span>}
-          {failed > 0 && <span className="rounded bg-red-400/10 px-1.5 py-0.5 text-red-300">{failed} declined: Payment Link sent</span>}
-        </div>
-      </div>
-
-      <div className="w-24 text-right">
-        <div className="text-lg font-semibold tabular-nums text-slate-300">{feature.upvotes.toLocaleString()}</div>
-        <div className="text-[11px] text-slate-500">upvotes</div>
-      </div>
-
-      <div className="w-32 text-right">
-        <div key={feature.committed_cents} className="flash rounded px-1 text-xl font-bold tabular-nums text-emerald-300">{formatUsd(cents)}</div>
-        <div className="text-[11px] text-slate-500">committed</div>
-      </div>
-
-      <div className="w-64 shrink-0 text-right">
-        <button
-          onClick={onShip}
-          disabled={shipped || busy}
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            shipped
-              ? "cursor-default bg-emerald-400/10 text-emerald-300"
-              : "bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-lg shadow-indigo-900/40 hover:brightness-110 disabled:opacity-60"
-          }`}
-        >
-          {busy ? <Loader2 size={15} className="animate-spin" /> : shipped ? <CheckCircle2 size={15} /> : <Rocket size={15} />}
-          {shipped ? "Shipped" : busy ? "Charging…" : "Ship Feature (Charge Pledgers)"}
-        </button>
-      </div>
-    </div>
+    <Card className="gap-2 rounded-xl px-5 py-4 shadow-sm">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">{icon} {label}</div>
+      <div className={`text-2xl font-semibold tabular-nums tracking-tight ${accent}`}>{value}</div>
+    </Card>
   );
 }
 
@@ -247,13 +136,13 @@ function linkify(text: string) {
 
 function ActivityLog({ entries }: { entries: ActivityEntry[] }) {
   return (
-    <div className="rounded-xl bg-black/40 ring-1 ring-white/10">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" /></span>
           Live Activity Log
         </div>
-        <div className="text-[11px] text-slate-500">Stripe · Webhooks · Inngest</div>
+        <div className="text-[11px] text-muted-foreground">Stripe · Webhooks · Inngest</div>
       </div>
       <ul className="max-h-72 overflow-y-auto px-4 py-2 font-mono text-[12.5px] leading-relaxed">
         {entries.length === 0 && <li className="py-2 text-slate-500">Waiting for events…</li>}
