@@ -22,7 +22,8 @@ const DARK_FEATURE = "dark_mode";
 
 type PostKey = "p1" | "p2" | "p3" | "p4";
 type Post = {
-  id: PostKey;
+  id: string;
+  body?: string; // fixed English text (used by the fresh posts that appear when the filter goes live)
   author: string;
   headline: string;
   initials: string;
@@ -54,6 +55,26 @@ const POSTS: Post[] = [
   {
     id: "p4", author: "Tyler Vance", headline: "Serial Founder (pre-revenue) | Angel | Thought Leader | Keynote Speaker", initials: "TV", color: "bg-rose-500",
     time: "11h", degree: "3rd+", isAiSlop: true, reactions: 12041, comments: 2210, reposts: 1904,
+  },
+];
+
+// Fresh, human posts that replace the slop once the AI-Slop Filter goes live.
+const FRESH_POSTS: Post[] = [
+  {
+    id: "n1", author: "Priya Nair", headline: "Senior Product Designer · Onboarding & activation · Pune", initials: "PN", color: "bg-teal-600",
+    time: "1h", degree: "2nd", isAiSlop: false, reactions: 418, comments: 37, reposts: 22,
+    body: "We shipped our onboarding rewrite today.\n\nActivation went from 31% to 44% over two weeks. We deleted 4 of the 7 steps and nobody has asked for them back.\n\nWrite-up with the funnel charts is in the comments.",
+  },
+  {
+    id: "n2", author: "Arjun Mehta", headline: "Backend Engineer · Payments infrastructure · Bengaluru", initials: "AM", color: "bg-indigo-600",
+    time: "3h", degree: "1st", isAiSlop: false, reactions: 892, comments: 64, reposts: 51,
+    body: "Our postmortem for last Tuesday's outage is public.\n\nRoot cause: a missing index on a table that grew 10x in a quarter. Timeline, fix and the three alerts we added are all in the doc.",
+    attachment: { title: "status.example.dev/postmortems/2026-12-08", subtitle: "Postmortem: elevated checkout latency" },
+  },
+  {
+    id: "n3", author: "Sofia Alvarez", headline: "Head of Support · Remote-first SaaS · Madrid", initials: "SA", color: "bg-amber-600",
+    time: "6h", degree: "2nd", isAiSlop: false, reactions: 1205, comments: 88, reposts: 140,
+    body: "We're hiring a Support Engineer.\n\nSalary range is in the listing, there is no take-home, and you'll hear from us within a week either way.\n\nIf you like debugging with customers more than ticket counts, this one's for you.",
   },
 ];
 
@@ -125,7 +146,7 @@ export default function FeedPage() {
   }, [unlocked, loaded, t]);
 
   // Turn the filter off whenever the entitlement goes away (e.g. demo reset).
-  const effectiveFilterOn = unlocked && filterOn;
+  const effectiveFilterOn = slopLive || (unlocked && filterOn);
 
   // Handle return from Stripe Checkout.
   useEffect(() => {
@@ -278,6 +299,13 @@ export default function FeedPage() {
             </div>
           </div>
 
+          {slopLive && FRESH_POSTS.map((post) => (
+            <div key={post.id} className="slide-in">
+              <div className="mb-1 flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700"><Sparkles size={12} /> New for you · slop-free</div>
+              <PostCard post={post} t={t} loc={loc} translator={{ feature: second, pledge: secondPledge, unlocked: translatorUnlocked }} onPledgeTranslator={() => second && setModalFeature(second)} />
+            </div>
+          ))}
+
           {POSTS.map((post) => {
             const hidden = effectiveFilterOn && post.isAiSlop;
             return (
@@ -361,6 +389,7 @@ function PostCard({
   const [translated, setTranslated] = useState(false);
   const tStatus = translator.pledge?.status;
   const plain = post.id === "p2" ? t.plain2 : t.plain4;
+  const text = post.body ?? (translated ? plain : t[post.id as PostKey]);
 
   return (
     <article className="rounded-lg border border-gray-200 bg-white">
@@ -381,7 +410,7 @@ function PostCard({
         {!post.likedBy && <span className="flex gap-3 text-gray-500"><Ellipsis size={18} /><X size={18} /></span>}
         {post.likedBy && post.degree !== "1st" && <span className="text-[14px] font-semibold text-[#0a66c2]">{t.follow}</span>}
       </div>
-      <div className="whitespace-pre-line px-3 py-2.5 text-[14px] leading-[1.45] text-gray-900">{translated ? plain : t[post.id]}</div>
+      <div className="whitespace-pre-line px-3 py-2.5 text-[14px] leading-[1.45] text-gray-900">{text}</div>
 
       {post.attachment && (
         <div className="mx-3 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5">
