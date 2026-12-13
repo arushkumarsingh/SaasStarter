@@ -38,11 +38,11 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-[linear-gradient(180deg,#14224d_0%,#0e1a42_28%,#0a1230_100%)] bg-fixed text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-[#0e1a42]/80 backdrop-blur">
+    <div className="admin-cream min-h-screen bg-[linear-gradient(180deg,#fbe9d6_0%,#faf3e8_360px)] text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-[#faf3e8]/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
           <div className="flex items-center gap-2.5">
-            <Mark className="size-7 text-[#a8c0e2]" />
+            <Mark className="size-7 text-[#0f1b3d]" />
             <span className="font-display text-2xl leading-none">SaasStarter</span>
             <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">Admin</span>
           </div>
@@ -67,19 +67,19 @@ export default function AdminPage() {
             </span>
             <div className="flex rounded-lg border border-border bg-card p-0.5" role="tablist">
               <Button size="sm" variant={sort === "upvotes" ? "secondary" : "ghost"} onClick={() => setSort("upvotes")}><ThumbsUp size={14} /> Upvotes</Button>
-              <Button size="sm" variant={sort === "revenue" ? "secondary" : "ghost"} onClick={() => setSort("revenue")} className={sort === "revenue" ? "text-emerald-300" : ""}><DollarSign size={14} /> Committed revenue</Button>
+              <Button size="sm" variant={sort === "revenue" ? "secondary" : "ghost"} onClick={() => setSort("revenue")} className={sort === "revenue" ? "text-emerald-700" : ""}><DollarSign size={14} /> Committed revenue</Button>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Stat label="Committed revenue" value={formatUsd(animatedTotal)} accent="text-emerald-300" icon={<DollarSign size={15} />} />
+          <Stat label="Committed revenue" value={formatUsd(animatedTotal)} accent="text-emerald-700" icon={<DollarSign size={15} />} />
           <Stat label="Free upvotes" value={totalUpvotes.toLocaleString()} icon={<ThumbsUp size={15} />} />
-          <Stat label="Live pledgers" value={String(pledges.filter((p) => p.status === "pledged").length)} accent="text-amber-300" icon={<Users size={15} />} />
-          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-amber-200" icon={<CheckCircle2 size={15} />} />
+          <Stat label="Live pledgers" value={String(pledges.filter((p) => p.status === "pledged").length)} accent="text-amber-700" icon={<Users size={15} />} />
+          <Stat label="Collected on ship" value={formatUsd(charged)} accent="text-amber-700" icon={<CheckCircle2 size={15} />} />
         </div>
 
-        {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</div>}
+        {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-700">{error}</div>}
 
         {features.filter((f) => f.threshold_cents).map((f) => (
           <AutopilotCard key={f.id} feature={f} busy={busy === `golive-${f.id}`} onGoLive={() => call("/api/golive", { featureId: f.id }, `golive-${f.id}`)} />
@@ -122,7 +122,7 @@ const KIND_STYLE: Record<string, string> = {
   setup: "text-sky-300",
   build: "text-sky-300",
   pledge: "text-amber-300",
-  ship: "text-amber-200",
+  ship: "text-amber-300",
   charge: "text-emerald-300",
   failed: "text-red-300",
   expired: "text-orange-300",
@@ -143,16 +143,16 @@ function linkify(text: string) {
 
 function ActivityLog({ entries }: { entries: ActivityEntry[] }) {
   return (
-    <div className="rounded-xl border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+    <div className="rounded-xl border border-[#0f1b3d] bg-[#0f1b3d] text-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" /></span>
           Live Activity Log
         </div>
-        <div className="text-[11px] text-muted-foreground">Stripe · Webhooks · Inngest</div>
+        <div className="text-[11px] text-white/50">Stripe · Webhooks · Inngest</div>
       </div>
       <ul className="max-h-72 overflow-y-auto px-4 py-2 font-mono text-[12.5px] leading-relaxed">
-        {entries.length === 0 && <li className="py-2 text-slate-500">Waiting for events…</li>}
+        {entries.length === 0 && <li className="py-2 text-white/50">Waiting for events…</li>}
         {entries.map((e) => (
           <li key={e.id} className="slide-in flex gap-3 py-0.5">
             <span className="shrink-0 text-slate-600">{new Date(e.created_at).toLocaleTimeString("en-US", { hour12: false })}</span>

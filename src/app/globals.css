@@ -23,26 +23,26 @@
   --ring: #a3a3a3;
 }
 
-/* Admin (PM dashboard) uses the dark token set via a `dark` wrapper class. */
-.dark {
-  --background: #0a1230;
-  --foreground: #eef3fb;
-  --card: rgba(168,192,226,0.06);
-  --card-foreground: #eef3fb;
-  --popover: #14224d;
-  --popover-foreground: #eef3fb;
-  --primary: #f7e6d6;
-  --primary-foreground: #0f1b3d;
-  --secondary: rgba(168,192,226,0.12);
-  --secondary-foreground: #eef3fb;
-  --muted: rgba(168,192,226,0.09);
-  --muted-foreground: #93a4c6;
-  --accent: rgba(168,192,226,0.14);
-  --accent-foreground: #eef3fb;
-  --destructive: #f87171;
-  --border: rgba(168,192,226,0.16);
-  --input: rgba(168,192,226,0.2);
-  --ring: #6f8fc4;
+/* Admin (PM dashboard): cream + navy, matching the landing page. */
+.admin-cream {
+  --background: #faf3e8;
+  --foreground: #0f1b3d;
+  --card: #fffdf9;
+  --card-foreground: #0f1b3d;
+  --popover: #fffdf9;
+  --popover-foreground: #0f1b3d;
+  --primary: #0f1b3d;
+  --primary-foreground: #faf3e8;
+  --secondary: #f1e6d6;
+  --secondary-foreground: #0f1b3d;
+  --muted: #f3e9da;
+  --muted-foreground: #6a6f82;
+  --accent: #f1e6d6;
+  --accent-foreground: #0f1b3d;
+  --destructive: #c2410c;
+  --border: #e6d9c6;
+  --input: #dccdb5;
+  --ring: #2c437f;
 }
 
 @theme inline {

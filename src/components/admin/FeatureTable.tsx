@@ -21,9 +21,9 @@ const COLUMNS = ["Feature", "Status", "Upvotes", "Committed", "Pledgers", "Expir
 type Column = (typeof COLUMNS)[number];
 
 const PLEDGE_TONE: Record<string, string> = {
-  pledged: "text-amber-300",
-  charged: "text-emerald-300",
-  failed: "text-red-300",
+  pledged: "text-amber-700",
+  charged: "text-emerald-700",
+  failed: "text-red-700",
   expired: "text-slate-400",
 };
 
@@ -140,7 +140,7 @@ function FeatureRow({
       )}
       {show("Status") && (
         <TableCell>
-          <Badge variant="outline" className={cn("whitespace-nowrap", shipped ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" : "text-muted-foreground")}>
+          <Badge variant="outline" className={cn("whitespace-nowrap", shipped ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-700" : "text-muted-foreground")}>
             {shipped ? "Shipped" : "Open"}
           </Badge>
         </TableCell>
@@ -148,7 +148,7 @@ function FeatureRow({
       {show("Upvotes") && <TableCell className="text-right tabular-nums text-muted-foreground">{feature.upvotes.toLocaleString()}</TableCell>}
       {show("Committed") && (
         <TableCell className="text-right">
-          <span key={feature.committed_cents} className="flash inline-block rounded px-1.5 font-semibold tabular-nums text-emerald-300">{formatUsd(cents)}</span>
+          <span key={feature.committed_cents} className="flash inline-block rounded px-1.5 font-semibold tabular-nums text-emerald-700">{formatUsd(cents)}</span>
         </TableCell>
       )}
       {show("Pledgers") && (
@@ -186,7 +186,7 @@ function FeatureRow({
           {shipped ? (
             <span className="text-xs text-muted-foreground">—</span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs text-amber-300"><CalendarClock size={13} /> {daysLeft}d left</span>
+            <span className="inline-flex items-center gap-1.5 text-xs text-amber-700"><CalendarClock size={13} /> {daysLeft}d left</span>
           )}
         </TableCell>
       )}
@@ -215,9 +215,9 @@ function AutopilotAction({ feature }: { feature: Feature }) {
   if (b === "idle") {
     return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground"><Target size={13} /> Auto-builds at {formatUsd(feature.threshold_cents ?? 0)}</span>;
   }
-  if (b === "live") return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300"><CheckCircle2 size={14} /> Live</span>;
+  if (b === "live") return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><CheckCircle2 size={14} /> Live</span>;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-300" : "text-sky-300")}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-700" : "text-sky-700")}>
       {b !== "merged" && <Loader2 size={13} className="animate-spin" />} {BUILD_LABEL[b]}
     </span>
   );
