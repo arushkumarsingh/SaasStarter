@@ -191,7 +191,7 @@ export default function FeedPage() {
               <Avatar size={24} />
               <span>{t.me} ▾</span>
             </div>
-            <div className="ml-3 hidden flex-col items-center text-[12px] text-gray-500 xl:flex"><Grid3x3 size={20} /><span>{t.forBusiness} ▾</span></div>
+            <div className="ml-3 hidden flex-col items-center text-[12px] text-gray-500 2xl:flex"><Grid3x3 size={20} /><span>{t.forBusiness} ▾</span></div>
             <LanguageMenu loc={loc} label={t.language} onChange={setLocale} />
             <FeaturesMenu
               features={features}
