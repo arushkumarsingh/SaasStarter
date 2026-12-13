@@ -7,7 +7,7 @@ import { formatMoney } from "@/lib/types";
 import { fmt, type Dict, type LocaleInfo } from "@/lib/i18n";
 
 const BUILD_LABEL: Record<string, string> = {
-  spawning: "Spawning sandbox…", coding: "Agent is building…", testing: "Running tests…", pr_open: "PR open…", merged: "Merged, going live…",
+  spawning: "Spawning sandbox…", coding: "Agent is building…", testing: "Running tests…", pr_open: "PR open…", merged: "Built, awaiting release",
 };
 
 /** Top-right "Features" dropdown: upvote any feature, pre-order it, and (once unlocked) use it. */
@@ -89,7 +89,7 @@ export function FeaturesMenu({
       </button>
 
       {open && (
-        <div role="menu" className="slide-in absolute right-0 top-11 z-50 w-[440px] max-w-[92vw] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
+        <div role="menu" className="slide-in absolute right-0 top-11 z-50 w-[480px] max-w-[92vw] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Roadmap · upvote and pre-order</span>
             <span className="text-[11px] text-gray-400">{t.crossBorder ? fmt(t.crossBorder, { currency: loc.currency.toUpperCase() }) : ""}</span>
