@@ -20,3 +20,15 @@ Extra proof if asked or if time allows:
 - **30-day rule:** pledge, then click **Simulate 30-day expiry** on `/admin`. The pledge expires and the card is detached.
 - **Declined card:** pledge with `4000 0000 0000 0341`, then Ship. The feature stays locked and a Payment Link appears.
 - Reset Demo again before walking off.
+
+## Bonus: Autopilot (threshold build)
+
+Admin shows an **Autopilot** card for "Dark Mode for the Feed", sitting at $2,495 of $2,500.
+
+1. On `/app`, click **Dark Mode: Pre-order ($5)**, pay with 4242 4242 4242 4242. Total hits $2,500.
+2. Admin animates: Sandbox spawned, Agent implements, Tests pass, PR opened, PR merged (about 20 s).
+3. Say: "A sandbox spawns, an agent builds it, tests it and opens a PR." (The sandbox is narrated; the PR is real when `GITHUB_TOKEN` is set.)
+4. Click **Go Live**. The feed switches to the dark v2 theme live, and pledgers are charged.
+5. **Reset demo** to run it again.
+
+Setup for real PRs: add `GITHUB_TOKEN` (fine-grained PAT with Contents + Pull requests read/write on the repo) to Vercel production env. Without it the PR number is simulated.
