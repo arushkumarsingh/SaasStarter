@@ -38,7 +38,7 @@ console.log("A ship again", (await post("/api/ship", { featureId: "ai_slop_filte
 // B: decline at ship time
 const b = await pledge("bs_translator", "pm_card_chargeCustomerFail");
 await post("/api/ship", { featureId: "bs_translator" });
-const b2 = await waitStatus(b.id, "failed");
+await waitStatus(b.id, "failed");
 await sleep(2500);
 const b3 = (await db.from("pledges").select("*").eq("id", b.id).single()).data;
 console.log("B status:", b3.status, "recovery:", b3.recovery_url);
