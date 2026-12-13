@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CheckCircle2, DollarSign, FastForward, Loader2, RotateCcw, ThumbsUp, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AutopilotCard } from "@/components/admin/AutopilotCard";
 import { FeatureTable, type SortKey } from "@/components/admin/FeatureTable";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
@@ -79,6 +80,10 @@ export default function AdminPage() {
 
         {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</div>}
 
+        {features.filter((f) => f.threshold_cents).map((f) => (
+          <AutopilotCard key={f.id} feature={f} busy={busy === `golive-${f.id}`} onGoLive={() => call("/api/golive", { featureId: f.id }, `golive-${f.id}`)} />
+        ))}
+
         <FeatureTable
           features={features}
           pledges={pledges}
@@ -114,6 +119,7 @@ function Stat({ label, value, accent = "text-foreground", icon }: { label: strin
 
 const KIND_STYLE: Record<string, string> = {
   setup: "text-sky-300",
+  build: "text-indigo-300",
   pledge: "text-amber-300",
   ship: "text-violet-300",
   charge: "text-emerald-300",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarClock, CheckCircle2, Columns3, Loader2, Rocket, Search } from "lucide-react";
+import { CalendarClock, CheckCircle2, Columns3, Loader2, Rocket, Search, Target } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -192,12 +192,33 @@ function FeatureRow({
       )}
       {show("Action") && (
         <TableCell className="pr-5 text-right">
+          {feature.threshold_cents ? (
+            <AutopilotAction feature={feature} />
+          ) : (
           <Button size="sm" onClick={onShip} disabled={shipped || busy} variant={shipped ? "secondary" : "default"} className="whitespace-nowrap">
             {busy ? <Loader2 size={14} className="animate-spin" /> : shipped ? <CheckCircle2 size={14} /> : <Rocket size={14} />}
             {shipped ? "Shipped" : busy ? "Charging…" : "Ship & charge"}
           </Button>
+          )}
         </TableCell>
       )}
     </TableRow>
+  );
+}
+
+const BUILD_LABEL: Record<string, string> = {
+  spawning: "Spawning sandbox…", coding: "Agent coding…", testing: "Running tests…", pr_open: "PR open", merged: "Merged: go live",
+};
+
+function AutopilotAction({ feature }: { feature: Feature }) {
+  const b = feature.build_status;
+  if (b === "idle") {
+    return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground"><Target size={13} /> Auto-builds at {formatUsd(feature.threshold_cents ?? 0)}</span>;
+  }
+  if (b === "live") return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300"><CheckCircle2 size={14} /> Live</span>;
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", b === "merged" ? "text-emerald-300" : "text-indigo-300")}>
+      {b !== "merged" && <Loader2 size={13} className="animate-spin" />} {BUILD_LABEL[b]}
+    </span>
   );
 }

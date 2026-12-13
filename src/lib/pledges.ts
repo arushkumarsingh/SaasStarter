@@ -2,9 +2,12 @@ import "server-only";
 import type Stripe from "stripe";
 import { stripe, webhooksEnabled } from "./stripe";
 import { supabaseAdmin } from "./supabase-admin";
-import { SEED_FEATURES } from "./seed";
+import { SEED_FEATURES, SEED_TOTAL_CENTS } from "./seed";
 import { DEMO_USER_ID, formatMoney, formatUsd, type Feature, type Pledge } from "./types";
 import { getLocale } from "./i18n";
+import { maybeStartAutoBuild, runAutoBuildInline } from "./autobuild";
+import { after } from "next/server";
+import { inngest, inngestConfigured } from "./inngest";
 
 /**
  * All pledge state transitions live here so the Stripe webhook, the redirect
@@ -93,6 +96,7 @@ export async function recordPledgeFromSession(
   }
 
   await supabaseAdmin.rpc("increment_committed", { p_feature_id: featureId, p_amount: amount });
+  await triggerAutoBuildIfReady(featureId);
 
   let cardLabel = "card";
   try {
@@ -327,8 +331,32 @@ export async function resetDemo() {
   const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   const up = await supabaseAdmin
     .from("features")
-    .upsert(SEED_FEATURES.map((f) => ({ ...f, status: "open", expires_at: expires })));
+    .upsert(
+      SEED_FEATURES.map((f) => ({
+        ...f, status: "open", expires_at: expires,
+        threshold_cents: "threshold_cents" in f ? f.threshold_cents : null,
+        build_status: "idle", sandbox_id: null, pr_number: null, pr_url: null, pr_title: null,
+      })),
+    );
   if (up.error) throw new Error(up.error.message);
   await supabaseAdmin.from("activity_log").delete().gt("id", 0);
-  await logActivity("reset", "Demo reset — AI-Slop Filter re-locked, roadmap restored to $9,755 committed.");
+  await logActivity("reset", `Demo reset — AI-Slop Filter re-locked, roadmap restored to ${formatUsd(SEED_TOTAL_CENTS)} committed.`);
+}
+
+/** Threshold check after every pledge: the one caller that claims the build kicks off the agent pipeline. */
+async function triggerAutoBuildIfReady(featureId: string) {
+  try {
+    if (!(await maybeStartAutoBuild(featureId))) return;
+    if (inngestConfigured) {
+      try {
+        await inngest.send({ name: "feature/threshold-hit", data: { featureId } });
+        return;
+      } catch (e) {
+        console.warn("Inngest unreachable, running autobuild inline:", (e as Error).message);
+      }
+    }
+    after(() => runAutoBuildInline(featureId));
+  } catch (e) {
+    console.error("autobuild trigger failed", e);
+  }
 }

@@ -109,3 +109,25 @@ body {
 .twinkle { animation: twinkle 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .drift, .twinkle, .pop, .slide-in { animation: none; } }
 html { scroll-behavior: smooth; }
+
+/* Feed v2 ("Dark Mode" shipped by the autopilot agent): remaps the feed's light palette. */
+.feed-dark { background: #0b0d10 !important; color: #e6e8eb; }
+.feed-dark .bg-white { background-color: #16191d; }
+.feed-dark .bg-\[\#f4f2ee\] { background-color: #0b0d10; }
+.feed-dark .bg-\[\#edf3f8\] { background-color: #23282e; }
+.feed-dark .bg-gray-50, .feed-dark .bg-gray-100, .feed-dark .hover\:bg-gray-50:hover, .feed-dark .hover\:bg-gray-100:hover { background-color: #23282e; }
+.feed-dark .bg-gray-300 { background-color: #3b424a; }
+.feed-dark .border-gray-100, .feed-dark .border-gray-200, .feed-dark .border-gray-300, .feed-dark .border-gray-400 { border-color: #2b3138; }
+.feed-dark .text-gray-900, .feed-dark .text-gray-800, .feed-dark .text-gray-700 { color: #e6e8eb; }
+.feed-dark .text-gray-600 { color: #b4bac2; }
+.feed-dark .text-gray-500, .feed-dark .text-gray-400 { color: #8b939c; }
+.feed-dark .text-\[\#0a66c2\] { color: #71b7fb; }
+.feed-dark .bg-gray-900 { background-color: #e6e8eb; color: #0b0d10; }
+.feed-dark .bg-emerald-50 { background-color: rgba(16,185,129,.14); }
+.feed-dark .bg-amber-50 { background-color: rgba(245,158,11,.14); }
+.feed-dark .bg-indigo-50 { background-color: rgba(99,102,241,.18); }
+.feed-dark .border-indigo-300 { border-color: rgba(129,140,248,.4); }
+.feed-dark .text-indigo-800 { color: #c7d2fe; }
+.feed-dark .text-emerald-800, .feed-dark .text-emerald-700 { color: #6ee7b7; }
+.feed-dark .text-amber-800 { color: #fcd34d; }
+.feed-dark header { border-color: #2b3138; }

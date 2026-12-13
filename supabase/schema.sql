@@ -11,7 +11,14 @@ create table features (
   pledge_price_cents int not null default 500,
   committed_cents int not null default 0,
   status text not null default 'open', -- 'open' | 'shipped'
-  expires_at timestamptz not null default (now() + interval '30 days')
+  expires_at timestamptz not null default (now() + interval '30 days'),
+  -- Autopilot: when committed_cents >= threshold_cents an agent builds the feature and opens a PR.
+  threshold_cents int,
+  build_status text not null default 'idle', -- idle|spawning|coding|testing|pr_open|merged|live
+  sandbox_id text,
+  pr_number int,
+  pr_url text,
+  pr_title text
 );
 
 create table pledges (
@@ -68,14 +75,15 @@ end $$;
 alter table pledges replica identity full;
 
 -- Seed roadmap (fake upvotes vs. real committed dollars)
-insert into features (id, title, description, upvotes, pledge_price_cents, committed_cents) values
-  ('mind_blown_reaction', 'Add "Mind-Blown 🤯" Post Reaction', 'A brand new emoji reaction for thought leadership posts.', 2410, 500, 0),
-  ('mini_games_leaderboard', 'Daily Mini-Games Leaderboard', 'Compete with your connections on daily word puzzles.', 1890, 500, 1000),
-  ('animated_banners', 'Animated Profile Banner Themes', 'Add glowing CSS gradients to your profile header.', 1540, 500, 500),
-  ('ai_slop_filter', 'AI-Slop & Humblebrag Filter', 'Automatically hide AI-generated hustle-porn and "Agree? 👇" posts.', 64, 500, 420000),
-  ('bs_translator', 'Corporate BS Translator', '1-click translate job descriptions and posts into plain English.', 51, 500, 315000),
-  ('ghost_job_detector', 'Ghost Job Detector', 'Flag listings reposted 3+ times in 60 days with zero recruiter activity.', 43, 500, 240000);
+insert into features (id, title, description, upvotes, pledge_price_cents, committed_cents, threshold_cents) values
+  ('mind_blown_reaction', 'Add "Mind-Blown 🤯" Post Reaction', 'A brand new emoji reaction for thought leadership posts.', 2410, 500, 0, null),
+  ('mini_games_leaderboard', 'Daily Mini-Games Leaderboard', 'Compete with your connections on daily word puzzles.', 1890, 500, 1000, null),
+  ('animated_banners', 'Animated Profile Banner Themes', 'Add glowing CSS gradients to your profile header.', 1540, 500, 500, null),
+  ('ai_slop_filter', 'AI-Slop & Humblebrag Filter', 'Automatically hide AI-generated hustle-porn and "Agree? 👇" posts.', 64, 500, 420000, null),
+  ('bs_translator', 'Corporate BS Translator', '1-click translate job descriptions and posts into plain English.', 51, 500, 315000, null),
+  ('ghost_job_detector', 'Ghost Job Detector', 'Flag listings reposted 3+ times in 60 days with zero recruiter activity.', 43, 500, 240000, null),
+  ('dark_mode', 'Dark Mode for the Feed', 'A full dark theme for your whole feed. Easy on the eyes at 2 AM.', 1720, 500, 249500, 250000);
 
-insert into activity_log (kind, message) values ('info', 'Roadmap seeded — 6 features, $9,755 committed.');
+insert into activity_log (kind, message) values ('info', 'Roadmap seeded — 7 features, $12,260 committed.');
 
 notify pgrst, 'reload schema';

@@ -6,4 +6,8 @@ export const SEED_FEATURES = [
   { id: "ai_slop_filter", title: "AI-Slop & Humblebrag Filter", description: 'Automatically hide AI-generated hustle-porn and "Agree? 👇" posts.', upvotes: 64, pledge_price_cents: 500, committed_cents: 420000 },
   { id: "bs_translator", title: "Corporate BS Translator", description: "1-click translate job descriptions and posts into plain English.", upvotes: 51, pledge_price_cents: 500, committed_cents: 315000 },
   { id: "ghost_job_detector", title: "Ghost Job Detector", description: "Flag listings reposted 3+ times in 60 days with zero recruiter activity.", upvotes: 43, pledge_price_cents: 500, committed_cents: 240000 },
+  // One pledge ($5) away from the $2,500 autopilot threshold: the next pledge spawns the agent.
+  { id: "dark_mode", title: "Dark Mode for the Feed", description: "A full dark theme for your whole feed. Easy on the eyes at 2 AM.", upvotes: 1720, pledge_price_cents: 500, committed_cents: 249500, threshold_cents: 250000 },
 ] as const;
+
+export const SEED_TOTAL_CENTS = SEED_FEATURES.reduce((s, f) => s + f.committed_cents, 0);

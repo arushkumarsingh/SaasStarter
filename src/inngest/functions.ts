@@ -1,4 +1,5 @@
 import { inngest } from "@/lib/inngest";
+import { STAGES, runStage } from "@/lib/autobuild";
 import { webhooksEnabled } from "@/lib/stripe";
 import { chargePledge, ensureChargeRecorded, expirePledge, fetchPendingPledges, getFeature, logActivity, markFeatureShipped } from "@/lib/pledges";
 
@@ -51,4 +52,18 @@ export const expireUnshippedPledge = inngest.createFunction(
   },
 );
 
-export const functions = [shipFeature, expireUnshippedPledge];
+
+/** feature/threshold-hit → sandbox → agent → tests → PR → merge, one durable step per stage. */
+export const autoBuildFeature = inngest.createFunction(
+  { id: "autobuild-feature", name: "Threshold hit → agent builds feature → PR", triggers: [{ event: "feature/threshold-hit" }] },
+  async ({ event, step }) => {
+    const featureId = event.data.featureId as string;
+    for (const s of STAGES) {
+      await step.run(`stage-${s.status}`, () => runStage(featureId, s.status));
+      if (s.pauseMs) await step.sleep(`pause-after-${s.status}`, `${Math.round(s.pauseMs / 1000)}s`);
+    }
+    return { featureId, status: "merged" };
+  },
+);
+
+export const functions = [shipFeature, expireUnshippedPledge, autoBuildFeature];

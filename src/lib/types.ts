@@ -1,4 +1,5 @@
 export type FeatureStatus = "open" | "shipped";
+export type BuildStatus = "idle" | "spawning" | "coding" | "testing" | "pr_open" | "merged" | "live";
 export type PledgeStatus = "pledged" | "charged" | "failed" | "expired";
 
 export interface Feature {
@@ -10,6 +11,12 @@ export interface Feature {
   committed_cents: number;
   status: FeatureStatus;
   expires_at: string;
+  threshold_cents: number | null;
+  build_status: BuildStatus;
+  sandbox_id: string | null;
+  pr_number: number | null;
+  pr_url: string | null;
+  pr_title: string | null;
 }
 
 export interface Pledge {

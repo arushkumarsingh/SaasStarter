@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Bell, BriefcaseBusiness, CheckCircle2, ChevronDown, Ellipsis, Globe, Globe2, Grid3x3, Home, Hourglass, ImageIcon, Languages,
   Lock, Megaphone, MessageCircle, MessageSquareText, Newspaper, Repeat2, Search, Send, ShieldCheck, Sparkles, SquarePen,
-  ThumbsUp, TriangleAlert, Users, Video, X,
+  Loader2, Moon, ThumbsUp, TriangleAlert, Users, Video, X,
 } from "lucide-react";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useLocale } from "@/hooks/useLocale";
@@ -17,6 +17,7 @@ import { DEMO_USER_ID, formatMoney, type Feature, type Pledge } from "@/lib/type
 
 const MAIN_FEATURE = "ai_slop_filter";
 const SECOND_FEATURE = "bs_translator";
+const DARK_FEATURE = "dark_mode";
 
 type PostKey = "p1" | "p2" | "p3" | "p4";
 type Post = {
@@ -81,6 +82,10 @@ export default function FeedPage() {
   const secondPledge = latestPledge(pledges, SECOND_FEATURE);
   const unlocked = mainPledge?.status === "charged";
   const translatorUnlocked = secondPledge?.status === "charged";
+  const dark = features.find((f) => f.id === DARK_FEATURE);
+  const darkPledge = latestPledge(pledges, DARK_FEATURE);
+  // v2 of the front end: the whole feed re-themes for everyone the moment the PM clicks Go Live.
+  const darkLive = dark?.build_status === "live";
 
   // Turn the filter off whenever the entitlement goes away (e.g. demo reset).
   const effectiveFilterOn = unlocked && filterOn;
@@ -121,7 +126,7 @@ export default function FeedPage() {
   const zero = formatMoney(0, loc.currency, loc.tag);
 
   return (
-    <div className="min-h-screen bg-[#f4f2ee]">
+    <div className={`min-h-screen bg-[#f4f2ee] transition-colors duration-700 ${darkLive ? "feed-dark" : ""}`}>
       {/* Top nav */}
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
         <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 px-3">
@@ -201,6 +206,13 @@ export default function FeedPage() {
             onToggle={() => setFilterOn((v) => !v)}
             onPledge={() => main && setModalFeature(main)}
           />
+
+          {dark && !darkLive && <DarkModeBar feature={dark} pledge={darkPledge} loc={loc} onPledge={() => setModalFeature(dark)} />}
+          {darkLive && (
+            <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-indigo-300 bg-indigo-50 py-2 text-sm font-medium text-indigo-800">
+              <Moon size={16} /> Dark Mode just shipped, built by an agent and merged as PR #{dark?.pr_number}
+            </div>
+          )}
 
           {hiddenCount > 0 && (
             <div className="slide-in flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 py-2 text-sm font-medium text-emerald-800">
@@ -286,6 +298,31 @@ export default function FeedPage() {
         <div className={`slide-in fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-lg ${toast.kind === "ok" ? "bg-gray-900" : "bg-amber-600"}`}>
           {fmt(t[toast.key], { zero })}{toast.extra ? ` (${toast.extra})` : ""}
         </div>
+      )}
+    </div>
+  );
+}
+
+function DarkModeBar({ feature, pledge, loc, onPledge }: { feature: Feature; pledge?: Pledge; loc: LocaleInfo; onPledge: () => void }) {
+  const building = feature.build_status !== "idle" && feature.build_status !== "merged";
+  const price = formatMoney(pledge?.charge_amount ?? loc.price, pledge?.currency ?? loc.currency, loc.tag);
+  const label: Record<string, string> = { spawning: "Spawning a sandbox…", coding: "An agent is building it…", testing: "Running tests…", pr_open: "Pull request open…", merged: "Built and merged. Going live soon" };
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900"><Moon size={16} /> {feature.title}</div>
+        <div className="mt-0.5 text-xs text-gray-500">
+          {pledge ? (building || feature.build_status === "merged" ? label[feature.build_status] : "Pledged. Almost there, builds automatically at the goal.") : "Funding goal reached? An AI agent builds it and ships it."}
+        </div>
+      </div>
+      {pledge ? (
+        <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
+          {building ? <Loader2 size={15} className="animate-spin" /> : <Hourglass size={15} className="animate-pulse" />} Pledged ({price})
+        </span>
+      ) : (
+        <button onClick={onPledge} className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
+          <Lock size={15} /> Dark Mode: Pre-order ({price})
+        </button>
       )}
     </div>
   );
