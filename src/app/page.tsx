@@ -12,6 +12,11 @@ const STEPS = [
   { icon: CalendarClock, n: "04", title: "30-day trust rule", text: "If you don't ship in 30 days, the pledge expires and the saved card is detached from Stripe. It can never be charged." },
 ];
 
+const BUILT_WITH = [
+  "Stripe", "Supabase", "Inngest", "Vercel", "GitHub", "Claude Code", "Next.js 16", "React 19", "TypeScript",
+  "Tailwind CSS v4", "shadcn/ui", "21st.dev", "lucide-react", "Playwright",
+];
+
 const STATS = [
   { v: "$0", l: "charged until you ship" },
   { v: "30 days", l: "hard expiry, enforced" },
@@ -111,6 +116,16 @@ export default function Landing() {
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-slate-900 transition hover:bg-sky-100">Open the app <ArrowRight size={18} /></Link>
             <Link href="/admin" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10">Open admin</Link>
+          </div>
+        </div>
+
+        {/* Built with */}
+        <div className="relative mx-auto w-full max-w-6xl px-6 pb-10">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-sky-200/70">Built with</div>
+          <div className="flex flex-wrap gap-2">
+            {BUILT_WITH.map((t) => (
+              <span key={t} className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/85">{t}</span>
+            ))}
           </div>
         </div>
 
